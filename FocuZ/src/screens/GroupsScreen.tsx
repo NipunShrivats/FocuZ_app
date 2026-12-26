@@ -21,6 +21,7 @@ import { FocuZLogo } from '../components/FocuZLogo';
 import {
   getFocusGroups,
   getStoredLocks,
+  MAX_FOCUS_GROUPS,
   type FocusGroup,
 } from '../storage/lockStore';
 import { useTheme } from '../theme/ThemeContext';
@@ -132,6 +133,7 @@ export function GroupsScreen({
   }, [activeLocks, nowMs]);
 
   const hasGroups = groups.length > 0;
+  const atLimit = groups.length >= MAX_FOCUS_GROUPS;
   const bottomBarSpace = Math.max(insets.bottom, 14) + 92;
 
   return (
@@ -152,8 +154,8 @@ export function GroupsScreen({
             <Text style={[styles.title, { color: colors.text }]}>Groups</Text>
             <Text style={[styles.subtitle, { color: colors.textMuted }]}>
               {hasGroups
-                ? `${groups.length} focus ${groups.length === 1 ? 'group' : 'groups'}`
-                : 'One-tap app bundles'}
+                ? `${groups.length}/${MAX_FOCUS_GROUPS} focus ${groups.length === 1 ? 'group' : 'groups'}`
+                : `One-tap app bundles · max ${MAX_FOCUS_GROUPS}`}
             </Text>
           </View>
         </View>
@@ -163,13 +165,17 @@ export function GroupsScreen({
             style={({ pressed }) => [
               styles.addButton,
               { backgroundColor: colors.surface, borderColor: colors.border },
+              atLimit && styles.addButtonDisabled,
               pressed && styles.addButtonPressed,
             ]}
             onPress={onCreateGroup}
             accessibilityRole="button"
-            accessibilityLabel="Create focus group"
+            accessibilityLabel={
+              atLimit ? `Maximum ${MAX_FOCUS_GROUPS} focus groups reached` : 'Create focus group'
+            }
+            accessibilityState={{ disabled: atLimit }}
           >
-            <PlusIcon color={colors.text} />
+            <PlusIcon color={atLimit ? colors.textMuted : colors.text} />
           </Pressable>
         ) : null}
       </View>
@@ -358,6 +364,9 @@ const styles = StyleSheet.create({
   addButtonPressed: {
     transform: [{ scale: 0.93 }],
     backgroundColor: '#F3F4F6',
+  },
+  addButtonDisabled: {
+    opacity: 0.45,
   },
   list: {
     paddingBottom: 16,

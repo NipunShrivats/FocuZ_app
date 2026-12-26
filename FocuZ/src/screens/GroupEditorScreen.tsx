@@ -26,6 +26,7 @@ import { FocuZLogo } from '../components/FocuZLogo';
 import {
   deleteFocusGroup,
   getFocusGroups,
+  MAX_FOCUS_GROUPS,
   upsertFocusGroup,
 } from '../storage/lockStore';
 import { useTheme } from '../theme/ThemeContext';
@@ -122,6 +123,13 @@ export function GroupEditorScreen({ navigation, route }: Props) {
   const handleSave = useCallback(() => {
     const trimmed = groupName.trim();
     if (!trimmed || selectedIds.length === 0) {
+      return;
+    }
+    if (!existingGroup && getFocusGroups().length >= MAX_FOCUS_GROUPS) {
+      Alert.alert(
+        'Group limit reached',
+        `You can create up to ${MAX_FOCUS_GROUPS} focus groups. Delete an existing group to add another.`
+      );
       return;
     }
     Keyboard.dismiss();

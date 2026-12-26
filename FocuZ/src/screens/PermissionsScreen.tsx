@@ -15,6 +15,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   AppBlockerBridge,
   isNativeBridgeAvailable,
+  type PermissionKey,
   type PermissionStatus,
 } from '../bridge/AppBlockerBridge';
 import { FocuZLogo } from '../components/FocuZLogo';
@@ -80,25 +81,60 @@ export function PermissionsScreen({ onContinue }: PermissionsScreenProps = {}) {
     }
   }, [allGranted, isOnboarding, onContinue]);
 
-  const handleRequest = useCallback(async () => {
+  const handleOpenPermission = useCallback(async (permission: PermissionKey) => {
     if (!isNativeBridgeAvailable) {
       LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
       setStatus((prev) => {
-        if (!prev.usageAccessGranted) {
-          return { ...prev, usageAccessGranted: true };
+        if (permission === 'usage') {
+          return { ...prev, usageAccessGranted: !prev.usageAccessGranted };
         }
-        return { ...prev, overlayGranted: true };
+        if (permission === 'overlay') {
+          return { ...prev, overlayGranted: !prev.overlayGranted };
+        }
+        return { ...prev, notificationsGranted: !prev.notificationsGranted };
       });
       return;
     }
     try {
-      const next = await AppBlockerBridge.requestPermissions();
-      LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
-      setStatus(next);
+      await AppBlockerBridge.openPermissionSetting(permission);
     } catch (error) {
       Alert.alert('Permissions unavailable', String(error));
     }
   }, []);
+
+  const rows: Array<{
+    key: PermissionKey;
+    title: string;
+    subtitle: string;
+    granted: boolean;
+    grantedLabel: string;
+    pendingLabel: string;
+  }> = [
+    {
+      key: 'usage',
+      title: 'Usage Access',
+      subtitle: 'Detect when a blocked app opens',
+      granted: status.usageAccessGranted,
+      grantedLabel: 'Granted',
+      pendingLabel: 'Required',
+    },
+    {
+      key: 'overlay',
+      title: 'Display Over Other Apps',
+      subtitle: 'Show the FocuZ lock screen',
+      granted: status.overlayGranted,
+      grantedLabel: 'Granted',
+      pendingLabel: 'Required',
+    },
+    {
+      key: 'notifications',
+      title: 'Notifications',
+      subtitle: 'Show active lock timers in the shade',
+      granted: Boolean(status.notificationsGranted),
+      grantedLabel: 'Allowed',
+      pendingLabel: 'Optional',
+    },
+  ];
 
   return (
     <Animated.View
@@ -125,53 +161,41 @@ export function PermissionsScreen({ onContinue }: PermissionsScreenProps = {}) {
         </View>
       </View>
       <Text style={[styles.description, { color: colors.textMuted }]}>
-        FocuZ needs Usage Access and Display Over Other Apps to detect and lock selected apps.
+        Tap any permission below to open its Android settings.
       </Text>
 
-      <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-        <Text style={[styles.label, { color: colors.text }]}>Usage Access</Text>
-        <Text
-          style={[
-            styles.badge,
-            {
-              backgroundColor: status.usageAccessGranted ? colors.okBg : colors.pendingBg,
-              color: status.usageAccessGranted ? colors.okText : colors.pendingText,
-            },
+      {rows.map((row) => (
+        <Pressable
+          key={row.key}
+          style={({ pressed }) => [
+            styles.card,
+            { backgroundColor: colors.surface, borderColor: colors.border },
+            pressed && styles.cardPressed,
           ]}
+          onPress={() => void handleOpenPermission(row.key)}
+          accessibilityRole="button"
+          accessibilityLabel={`${row.title}, ${row.granted ? row.grantedLabel : row.pendingLabel}. Tap to open settings.`}
         >
-          {status.usageAccessGranted ? 'Granted' : 'Required'}
-        </Text>
-      </View>
-
-      <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-        <Text style={[styles.label, { color: colors.text }]}>Display Over Other Apps</Text>
-        <Text
-          style={[
-            styles.badge,
-            {
-              backgroundColor: status.overlayGranted ? colors.okBg : colors.pendingBg,
-              color: status.overlayGranted ? colors.okText : colors.pendingText,
-            },
-          ]}
-        >
-          {status.overlayGranted ? 'Granted' : 'Required'}
-        </Text>
-      </View>
-
-      <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-        <Text style={[styles.label, { color: colors.text }]}>Notifications</Text>
-        <Text
-          style={[
-            styles.badge,
-            {
-              backgroundColor: status.notificationsGranted ? colors.okBg : colors.pendingBg,
-              color: status.notificationsGranted ? colors.okText : colors.pendingText,
-            },
-          ]}
-        >
-          {status.notificationsGranted ? 'Allowed' : 'Optional'}
-        </Text>
-      </View>
+          <View style={styles.cardTextWrap}>
+            <Text style={[styles.label, { color: colors.text }]}>{row.title}</Text>
+            <Text style={[styles.cardSubtitle, { color: colors.textMuted }]}>{row.subtitle}</Text>
+          </View>
+          <View style={styles.cardRight}>
+            <Text
+              style={[
+                styles.badge,
+                {
+                  backgroundColor: row.granted ? colors.okBg : colors.pendingBg,
+                  color: row.granted ? colors.okText : colors.pendingText,
+                },
+              ]}
+            >
+              {row.granted ? row.grantedLabel : row.pendingLabel}
+            </Text>
+            <Text style={[styles.chevron, { color: colors.textMuted }]}>›</Text>
+          </View>
+        </Pressable>
+      ))}
 
       {isOnboarding && allGranted && onContinue ? (
         <Pressable
@@ -184,26 +208,7 @@ export function PermissionsScreen({ onContinue }: PermissionsScreenProps = {}) {
         >
           <Text style={[styles.primaryButtonText, { color: colors.primaryBtnText }]}>Continue</Text>
         </Pressable>
-      ) : (
-        <Pressable
-          style={({ pressed }) => [
-            styles.primaryButton,
-            { backgroundColor: colors.primaryBtn },
-            allGranted && styles.buttonMuted,
-            pressed && !allGranted && styles.buttonPressed,
-          ]}
-          onPress={() => void handleRequest()}
-          disabled={allGranted}
-        >
-          <Text style={[styles.primaryButtonText, { color: colors.primaryBtnText }]}>
-            {allGranted
-              ? 'All Permissions Granted'
-              : isNativeBridgeAvailable
-                ? 'Grant Next Permission'
-                : 'Simulate Grant Permission'}
-          </Text>
-        </Pressable>
-      )}
+      ) : null}
     </Animated.View>
   );
 }
@@ -252,12 +257,33 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#E5E7EB',
   },
+  cardPressed: {
+    transform: [{ scale: 0.985 }],
+    opacity: 0.85,
+  },
+  cardTextWrap: {
+    flex: 1,
+    marginRight: 12,
+  },
+  cardRight: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
   label: {
     fontSize: 15,
     fontWeight: '600',
     color: '#111827',
-    flex: 1,
-    marginRight: 12,
+  },
+  cardSubtitle: {
+    fontSize: 12.5,
+    marginTop: 2,
+  },
+  chevron: {
+    fontSize: 20,
+    fontWeight: '400',
+    lineHeight: 20,
+    marginTop: -1,
   },
   badge: {
     fontSize: 12,

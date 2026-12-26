@@ -18,12 +18,18 @@ export interface PermissionStatus {
   notificationsGranted?: boolean; // Android 13+ POST_NOTIFICATIONS (optional)
 }
 
+export type PermissionKey = 'usage' | 'overlay' | 'notifications';
+
 export interface AppBlockerBridgeSpec {
   checkPermissions(): Promise<PermissionStatus>;
   requestPermissions(): Promise<PermissionStatus>;
+  openPermissionSetting(permission: PermissionKey): Promise<void>;
   getInstalledApps(): Promise<AppInfo[]>;         // Android only
   openNativeAppPicker(): Promise<string[]>;       // iOS FamilyActivityPicker
   lockApp(targetId: string, durationMs: number, strictMode: boolean): Promise<void>;
   unlockApp(targetId: string): Promise<void>;
   getActiveLocks(): Promise<LockRule[]>;
+  isDeviceAdminEnabled(): Promise<boolean>;
+  requestDeviceAdmin(): Promise<void>;
+  disableDeviceAdmin(): Promise<void>;
 }

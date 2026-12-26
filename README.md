@@ -11,7 +11,8 @@ A lightweight, distraction-free daily app blocker for Android built with React N
 | **Version** | **V1.2 (`1.2.0`, `versionCode 2`)** |
 | **Release Date** | December 26, 2026 |
 | **Android APK** | [`apk/FocuZ_V1.2.apk`](apk/FocuZ_V1.2.apk) (41 MB, `arm64-v8a` + `armeabi-v7a`) |
-| **Release Notes** | [`docs/focuz_release_notes_V1.2.html`](docs/focuz_release_notes_V1.2.html) |
+| **Release Notes** | [`docs/app_release_notes_V1.2.html`](docs/app_release_notes_V1.2.html) |
+| **Developer Guide** | [`docs/developer_guide.html`](docs/developer_guide.html) |
 | **Platform** | Android 7.0+ (API 24–36/37) |
 
 > **Updating Releases:** Always update the **Latest Version** table above and the **Version History** table below whenever a new APK is added to `apk/`.
@@ -22,8 +23,7 @@ A lightweight, distraction-free daily app blocker for Android built with React N
 
 | Version | Date | Highlights | APK | Notes |
 | :--- | :--- | :--- | :--- | :--- |
-| **V1.2** (`1.2.0`) | Dec 26, 2026 | 4-tab curved floating bottom bar (`Home · Groups · More · Settings`), Focus Groups (one-tap bundle locking), guided onboarding (`Permissions → Nick name → Home`), typewriter greeting, orange locked-app highlights with `Extend`, Dark & Light mode, `InboxStyle` countdown notification bar, Contact Developer overlay | [`apk/FocuZ_V1.2.apk`](apk/FocuZ_V1.2.apk) | [`V1.2 Notes`](docs/focuz_release_notes_V1.2.html) |
-| **V1.1** (`1.0.0`) | Dec 26, 2026 | Real installed app icons, `WindowManager` `TYPE_APPLICATION_OVERLAY` shield (Android 15 / ColorOS 15), top-floating duration sheet above numpad, compact red Strict Mode toggle, hidden transient nav bar, official FocuZ branding | — | [`V1.1 Notes`](docs/focuz_release_notes_V1.1.html) |
+| **V1.2** (`1.2.0`) | Dec 26, 2026 | 4-tab curved floating bottom bar (`Home · Groups · More · Settings`), Focus Groups (max 5, one-tap bundle locking), guided onboarding (`Permissions → Nick name → Home`), tappable permission cards, typewriter greeting, orange locked-app highlights with `Extend`, Dark & Light mode, `InboxStyle` countdown notification bar, opt-in Device Admin Uninstall Protection, Contact Developer overlay | [`apk/FocuZ_V1.2.apk`](apk/FocuZ_V1.2.apk) | [`V1.2 Notes`](docs/app_release_notes_V1.2.html) |
 
 ---
 

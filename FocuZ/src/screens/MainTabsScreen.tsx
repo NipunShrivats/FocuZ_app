@@ -12,7 +12,9 @@ import { CurvedBottomBar, TAB_ORDER, type TabKey } from '../components/CurvedBot
 import { GroupDurationSheet } from '../components/GroupDurationSheet';
 import {
   capDurationToEndOfDay,
+  getFocusGroups,
   getStoredLocks,
+  MAX_FOCUS_GROUPS,
   upsertStoredLock,
   type FocusGroup,
 } from '../storage/lockStore';
@@ -79,6 +81,13 @@ export function MainTabsScreen({ navigation }: Props) {
   }, [navigation]);
 
   const handleCreateGroup = useCallback(() => {
+    if (getFocusGroups().length >= MAX_FOCUS_GROUPS) {
+      Alert.alert(
+        'Group limit reached',
+        `You can create up to ${MAX_FOCUS_GROUPS} focus groups. Delete an existing group to add another.`
+      );
+      return;
+    }
     navigation.navigate('GroupEditor', {});
   }, [navigation]);
 

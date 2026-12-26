@@ -10,6 +10,8 @@ export interface FocusGroup {
   createdAt: number;
 }
 
+export const MAX_FOCUS_GROUPS = 5;
+
 const KEYS = {
   ACTIVE_LOCKS: 'focuz.activeLocks',
   STRICT_MODE_DEFAULT: 'focuz.strictModeDefault',
@@ -132,6 +134,9 @@ export function upsertFocusGroup(group: FocusGroup): FocusGroup[] {
   if (idx >= 0) {
     next[idx] = group;
   } else {
+    if (existing.length >= MAX_FOCUS_GROUPS) {
+      return existing;
+    }
     next.unshift(group);
   }
   setFocusGroups(next);

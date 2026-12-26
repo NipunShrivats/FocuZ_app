@@ -73,14 +73,43 @@ export function SettingsScreen({
     usageAccessGranted: false,
     overlayGranted: false,
   });
+  const [deviceAdminEnabled, setDeviceAdminEnabled] = useState(false);
   const [editingName, setEditingName] = useState(false);
   const [nameDraft, setNameDraft] = useState(() => getUserName());
   const [savedName, setSavedName] = useState(() => getUserName());
 
   const refreshPermissions = useCallback(async () => {
-    const next = await AppBlockerBridge.checkPermissions();
-    setPermissions(next);
+    const [nextPerms, adminActive] = await Promise.all([
+      AppBlockerBridge.checkPermissions(),
+      AppBlockerBridge.isDeviceAdminEnabled(),
+    ]);
+    setPermissions(nextPerms);
+    setDeviceAdminEnabled(adminActive);
   }, []);
+
+  const handleToggleUninstallProtection = useCallback(async () => {
+    if (!isNativeBridgeAvailable) {
+      Alert.alert(
+        'Requires Android build',
+        'Uninstall Protection uses Android Device Admin and requires the FocuZ APK or dev build.'
+      );
+      return;
+    }
+
+    try {
+      if (deviceAdminEnabled) {
+        await AppBlockerBridge.disableDeviceAdmin();
+        setDeviceAdminEnabled(false);
+      } else {
+        await AppBlockerBridge.requestDeviceAdmin();
+      }
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      Alert.alert('Uninstall Protection', message);
+      const adminActive = await AppBlockerBridge.isDeviceAdminEnabled();
+      setDeviceAdminEnabled(adminActive);
+    }
+  }, [deviceAdminEnabled]);
 
   useEffect(() => {
     if (isFocused) {
@@ -264,40 +293,83 @@ export function SettingsScreen({
         </View>
 
         <Text style={[styles.sectionLabel, { color: colors.textMuted }]}>System Access</Text>
-        <Pressable
-          style={({ pressed }) => [
-            styles.cardRow,
+        <View
+          style={[
+            styles.cardGroup,
             { backgroundColor: colors.surface, borderColor: colors.border },
-            pressed && styles.cardPressed,
           ]}
-          onPress={onOpenPermissions}
-          accessibilityRole="button"
-          accessibilityLabel="Manage Android Permissions"
         >
-          <View style={styles.cardInfo}>
-            <Text style={[styles.cardTitle, { color: colors.text }]}>Android Permissions</Text>
-            <Text style={[styles.cardHint, { color: colors.textMuted }]}>
-              {isNativeBridgeAvailable
-                ? 'Usage Access & Display Over Other Apps'
-                : 'Simulated in UI Preview Mode (Expo Go)'}
-            </Text>
-          </View>
-          <View
-            style={[
-              styles.badge,
-              { backgroundColor: allGranted ? colors.okBg : colors.pendingBg },
-            ]}
+          <Pressable
+            style={({ pressed }) => [styles.groupRow, pressed && styles.rowPressed]}
+            onPress={onOpenPermissions}
+            accessibilityRole="button"
+            accessibilityLabel="Manage Android Permissions"
           >
-            <Text
+            <View style={styles.cardInfo}>
+              <Text style={[styles.cardTitle, { color: colors.text }]}>Android Permissions</Text>
+              <Text style={[styles.cardHint, { color: colors.textMuted }]}>
+                {isNativeBridgeAvailable
+                  ? 'Usage Access, Overlay & Notifications'
+                  : 'Simulated in UI Preview Mode (Expo Go)'}
+              </Text>
+            </View>
+            <View
               style={[
-                styles.badgeText,
-                { color: allGranted ? colors.okText : colors.pendingText },
+                styles.badge,
+                { backgroundColor: allGranted ? colors.okBg : colors.pendingBg },
               ]}
             >
-              {allGranted ? 'Ready' : 'Setup'}
+              <Text
+                style={[
+                  styles.badgeText,
+                  { color: allGranted ? colors.okText : colors.pendingText },
+                ]}
+              >
+                {allGranted ? 'Ready' : 'Setup'}
+              </Text>
+            </View>
+          </Pressable>
+          <View style={[styles.divider, { backgroundColor: colors.divider }]} />
+          <Pressable
+            style={({ pressed }) => [styles.adminRow, pressed && styles.rowPressed]}
+            onPress={() => void handleToggleUninstallProtection()}
+            accessibilityRole="switch"
+            accessibilityState={{ checked: deviceAdminEnabled }}
+            accessibilityLabel="Uninstall Protection"
+          >
+            <View style={styles.adminTopRow}>
+              <View style={styles.cardInfo}>
+                <Text style={[styles.cardTitle, { color: colors.text }]}>Uninstall Protection</Text>
+                <Text style={[styles.cardHint, { color: colors.textMuted }]}>
+                  Device Admin adds an extra step before uninstalling.
+                </Text>
+              </View>
+              <View
+                style={[
+                  styles.toggleTrack,
+                  {
+                    borderColor: deviceAdminEnabled ? colors.accent : colors.inputBorder,
+                    backgroundColor: deviceAdminEnabled ? colors.accent : colors.surface,
+                  },
+                ]}
+              >
+                <View
+                  style={[
+                    styles.toggleThumb,
+                    {
+                      backgroundColor: deviceAdminEnabled ? '#FFFFFF' : colors.textMuted,
+                      alignSelf: deviceAdminEnabled ? 'flex-end' : 'flex-start',
+                    },
+                  ]}
+                />
+              </View>
+            </View>
+            <Text style={[styles.adminNote, { color: colors.textMuted }]}>
+              Opt-in and removable anytime in Android Device Admin settings. Turning it off here is
+              blocked while a strict lock is running.
             </Text>
-          </View>
-        </Pressable>
+          </Pressable>
+        </View>
 
         <Text style={[styles.sectionLabel, { color: colors.textMuted }]}>Focus Defaults</Text>
         <View
@@ -521,5 +593,31 @@ const styles = StyleSheet.create({
   saveBtnText: {
     fontSize: 13.5,
     fontWeight: '700',
+  },
+  adminRow: {
+    paddingVertical: 14,
+  },
+  adminTopRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  adminNote: {
+    fontSize: 11.5,
+    lineHeight: 16,
+    marginTop: 8,
+  },
+  toggleTrack: {
+    width: 44,
+    height: 24,
+    borderRadius: 999,
+    borderWidth: 1.5,
+    padding: 2,
+    justifyContent: 'center',
+  },
+  toggleThumb: {
+    width: 17,
+    height: 17,
+    borderRadius: 999,
   },
 });

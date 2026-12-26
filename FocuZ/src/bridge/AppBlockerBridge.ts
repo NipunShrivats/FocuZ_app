@@ -1,6 +1,12 @@
 import { NativeModules, Platform } from 'react-native';
 
-import type { AppBlockerBridgeSpec, AppInfo, LockRule, PermissionStatus } from './types';
+import type {
+  AppBlockerBridgeSpec,
+  AppInfo,
+  LockRule,
+  PermissionKey,
+  PermissionStatus,
+} from './types';
 
 const LINKING_ERROR =
   'The FocuZ native AppBlockerModule is not linked. Run a development build (not Expo Go) after running `npx expo prebuild`.';
@@ -31,6 +37,13 @@ export const AppBlockerBridge: AppBlockerBridgeSpec = {
     return requireNativeModule().requestPermissions();
   },
 
+  async openPermissionSetting(permission: PermissionKey): Promise<void> {
+    if (Platform.OS !== 'android') {
+      return;
+    }
+    return requireNativeModule().openPermissionSetting(permission);
+  },
+
   async getInstalledApps(): Promise<AppInfo[]> {
     if (Platform.OS !== 'android') {
       return [];
@@ -59,6 +72,27 @@ export const AppBlockerBridge: AppBlockerBridgeSpec = {
     }
     return nativeModule.getActiveLocks();
   },
+
+  async isDeviceAdminEnabled(): Promise<boolean> {
+    if (Platform.OS !== 'android' || !nativeModule) {
+      return false;
+    }
+    return nativeModule.isDeviceAdminEnabled();
+  },
+
+  async requestDeviceAdmin(): Promise<void> {
+    if (Platform.OS !== 'android') {
+      return;
+    }
+    return requireNativeModule().requestDeviceAdmin();
+  },
+
+  async disableDeviceAdmin(): Promise<void> {
+    if (Platform.OS !== 'android') {
+      return;
+    }
+    return requireNativeModule().disableDeviceAdmin();
+  },
 };
 
-export type { AppBlockerBridgeSpec, AppInfo, LockRule, PermissionStatus };
+export type { AppBlockerBridgeSpec, AppInfo, LockRule, PermissionKey, PermissionStatus };
