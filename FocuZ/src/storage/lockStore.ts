@@ -3,10 +3,19 @@ import type { MMKV } from 'react-native-mmkv';
 
 import type { LockRule } from '../bridge/types';
 
+export interface FocusGroup {
+  id: string;
+  name: string;
+  appIds: string[];
+  createdAt: number;
+}
+
 const KEYS = {
   ACTIVE_LOCKS: 'focuz.activeLocks',
   STRICT_MODE_DEFAULT: 'focuz.strictModeDefault',
   USER_NAME: 'focuz.userName',
+  FOCUS_GROUPS: 'focuz.focusGroups',
+  THEME_MODE: 'focuz.themeMode',
 } as const;
 
 interface MinimalStore {
@@ -97,6 +106,52 @@ export function getUserName(): string {
 
 export function setUserName(name: string): void {
   storage.set(KEYS.USER_NAME, name.trim());
+}
+
+export function getFocusGroups(): FocusGroup[] {
+  const raw = storage.getString(KEYS.FOCUS_GROUPS);
+  if (!raw) {
+    return [];
+  }
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    return Array.isArray(parsed) ? (parsed as FocusGroup[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+export function setFocusGroups(groups: FocusGroup[]): void {
+  storage.set(KEYS.FOCUS_GROUPS, JSON.stringify(groups));
+}
+
+export function upsertFocusGroup(group: FocusGroup): FocusGroup[] {
+  const existing = getFocusGroups();
+  const idx = existing.findIndex((item) => item.id === group.id);
+  const next = [...existing];
+  if (idx >= 0) {
+    next[idx] = group;
+  } else {
+    next.unshift(group);
+  }
+  setFocusGroups(next);
+  return next;
+}
+
+export function deleteFocusGroup(groupId: string): FocusGroup[] {
+  const next = getFocusGroups().filter((item) => item.id !== groupId);
+  setFocusGroups(next);
+  return next;
+}
+
+export type StoredThemeMode = 'light' | 'dark';
+
+export function getThemeMode(): StoredThemeMode {
+  return storage.getString(KEYS.THEME_MODE) === 'dark' ? 'dark' : 'light';
+}
+
+export function setThemeMode(mode: StoredThemeMode): void {
+  storage.set(KEYS.THEME_MODE, mode);
 }
 
 /**

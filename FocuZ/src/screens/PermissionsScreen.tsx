@@ -18,6 +18,7 @@ import {
   type PermissionStatus,
 } from '../bridge/AppBlockerBridge';
 import { FocuZLogo } from '../components/FocuZLogo';
+import { useTheme } from '../theme/ThemeContext';
 
 interface PermissionsScreenProps {
   onContinue?: () => void;
@@ -25,6 +26,7 @@ interface PermissionsScreenProps {
 
 export function PermissionsScreen({ onContinue }: PermissionsScreenProps = {}) {
   const insets = useSafeAreaInsets();
+  const { colors } = useTheme();
   const isOnboarding = Boolean(onContinue);
   const [status, setStatus] = useState<PermissionStatus>({
     usageAccessGranted: false,
@@ -103,6 +105,7 @@ export function PermissionsScreen({ onContinue }: PermissionsScreenProps = {}) {
       style={[
         styles.container,
         {
+          backgroundColor: colors.bg,
           paddingTop: isOnboarding ? insets.top + 32 : 16,
           paddingBottom: Math.max(insets.bottom, 16) + 16,
           opacity: fade,
@@ -111,50 +114,88 @@ export function PermissionsScreen({ onContinue }: PermissionsScreenProps = {}) {
       ]}
     >
       <View style={styles.brandHeader}>
-        <FocuZLogo size={40} variant="dark" />
+        <FocuZLogo size={40} variant={colors.logoVariant} />
         <View style={styles.headerTextWrap}>
-          <Text style={styles.heading}>Android Permissions</Text>
+          <Text style={[styles.heading, { color: colors.text }]}>Android Permissions</Text>
           {isOnboarding ? (
-            <Text style={styles.stepLabel}>Step 1 of 2 · Required to block apps</Text>
+            <Text style={[styles.stepLabel, { color: colors.accent }]}>
+              Step 1 of 2 · Required to block apps
+            </Text>
           ) : null}
         </View>
       </View>
-      <Text style={styles.description}>
+      <Text style={[styles.description, { color: colors.textMuted }]}>
         FocuZ needs Usage Access and Display Over Other Apps to detect and lock selected apps.
       </Text>
 
-      <View style={styles.card}>
-        <Text style={styles.label}>Usage Access</Text>
-        <Text style={[styles.badge, status.usageAccessGranted ? styles.granted : styles.pending]}>
+      <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+        <Text style={[styles.label, { color: colors.text }]}>Usage Access</Text>
+        <Text
+          style={[
+            styles.badge,
+            {
+              backgroundColor: status.usageAccessGranted ? colors.okBg : colors.pendingBg,
+              color: status.usageAccessGranted ? colors.okText : colors.pendingText,
+            },
+          ]}
+        >
           {status.usageAccessGranted ? 'Granted' : 'Required'}
         </Text>
       </View>
 
-      <View style={styles.card}>
-        <Text style={styles.label}>Display Over Other Apps</Text>
-        <Text style={[styles.badge, status.overlayGranted ? styles.granted : styles.pending]}>
+      <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+        <Text style={[styles.label, { color: colors.text }]}>Display Over Other Apps</Text>
+        <Text
+          style={[
+            styles.badge,
+            {
+              backgroundColor: status.overlayGranted ? colors.okBg : colors.pendingBg,
+              color: status.overlayGranted ? colors.okText : colors.pendingText,
+            },
+          ]}
+        >
           {status.overlayGranted ? 'Granted' : 'Required'}
+        </Text>
+      </View>
+
+      <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+        <Text style={[styles.label, { color: colors.text }]}>Notifications</Text>
+        <Text
+          style={[
+            styles.badge,
+            {
+              backgroundColor: status.notificationsGranted ? colors.okBg : colors.pendingBg,
+              color: status.notificationsGranted ? colors.okText : colors.pendingText,
+            },
+          ]}
+        >
+          {status.notificationsGranted ? 'Allowed' : 'Optional'}
         </Text>
       </View>
 
       {isOnboarding && allGranted && onContinue ? (
         <Pressable
-          style={({ pressed }) => [styles.primaryButton, pressed && styles.buttonPressed]}
+          style={({ pressed }) => [
+            styles.primaryButton,
+            { backgroundColor: colors.primaryBtn },
+            pressed && styles.buttonPressed,
+          ]}
           onPress={onContinue}
         >
-          <Text style={styles.primaryButtonText}>Continue</Text>
+          <Text style={[styles.primaryButtonText, { color: colors.primaryBtnText }]}>Continue</Text>
         </Pressable>
       ) : (
         <Pressable
           style={({ pressed }) => [
             styles.primaryButton,
+            { backgroundColor: colors.primaryBtn },
             allGranted && styles.buttonMuted,
             pressed && !allGranted && styles.buttonPressed,
           ]}
           onPress={() => void handleRequest()}
           disabled={allGranted}
         >
-          <Text style={styles.primaryButtonText}>
+          <Text style={[styles.primaryButtonText, { color: colors.primaryBtnText }]}>
             {allGranted
               ? 'All Permissions Granted'
               : isNativeBridgeAvailable

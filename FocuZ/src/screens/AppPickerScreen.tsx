@@ -32,6 +32,7 @@ import {
   getStoredLocks,
   upsertStoredLock,
 } from '../storage/lockStore';
+import { useTheme } from '../theme/ThemeContext';
 import type { RootStackParamList } from '../App';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'AppPicker'>;
@@ -96,6 +97,7 @@ function formatRemainingCountdown(unlockAt: number, now = Date.now()): string {
 
 export function AppPickerScreen({ navigation }: Props) {
   const insets = useSafeAreaInsets();
+  const { colors } = useTheme();
   const [apps, setApps] = useState<AppInfo[]>([]);
   const [activeLocks, setActiveLocks] = useState<LockRule[]>(() =>
     getStoredLocks().filter((lock) => lock.unlockAt > Date.now())
@@ -461,12 +463,15 @@ export function AppPickerScreen({ navigation }: Props) {
   const previewUnlockAt = Date.now() + effectivePreviewDurationMs;
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { backgroundColor: colors.bg }]}>
       {isNativeBridgeAvailable && Platform.OS === 'android' ? (
         <TextInput
-          style={styles.searchInput}
+          style={[
+            styles.searchInput,
+            { backgroundColor: colors.surface, borderColor: colors.border, color: colors.text },
+          ]}
           placeholder="Search installed apps..."
-          placeholderTextColor="#9CA3AF"
+          placeholderTextColor={colors.textMuted}
           value={searchQuery}
           onChangeText={setSearchQuery}
           autoCapitalize="none"
@@ -496,15 +501,15 @@ export function AppPickerScreen({ navigation }: Props) {
         </View>
       ) : loading ? (
         <View style={styles.loadingWrap}>
-          <FocuZLogo size={48} variant="dark" />
-          <ActivityIndicator size="small" color="#111827" style={styles.loadingSpinner} />
-          <Text style={styles.emptyText}>Loading installed apps...</Text>
+          <FocuZLogo size={48} variant={colors.logoVariant} />
+          <ActivityIndicator size="small" color={colors.text} style={styles.loadingSpinner} />
+          <Text style={[styles.emptyText, { color: colors.textMuted }]}>Loading installed apps...</Text>
         </View>
       ) : (
         <Animated.View style={[styles.listWrap, { opacity: listFade }]}>
           <FlatList
             data={filteredApps}
-            extraData={nowMs}
+            extraData={[nowMs, colors.bg]}
             keyExtractor={(item) => item.id}
             keyboardShouldPersistTaps="handled"
             initialNumToRender={16}
@@ -518,8 +523,12 @@ export function AppPickerScreen({ navigation }: Props) {
                 <Pressable
                   style={({ pressed }) => [
                     styles.appRow,
-                    isLocked && styles.appRowLocked,
-                    pressed && (isLocked ? styles.rowLockedPressed : styles.rowPressed),
+                    {
+                      backgroundColor: isLocked ? colors.lockedBg : colors.surface,
+                      borderColor: isLocked ? colors.lockedBorder : colors.border,
+                      borderWidth: isLocked ? 1.5 : 1,
+                    },
+                    pressed && (isLocked ? { backgroundColor: colors.lockedBgPressed } : { opacity: 0.9 }),
                   ]}
                   onPress={() => openDurationPicker(item)}
                 >
@@ -530,27 +539,38 @@ export function AppPickerScreen({ navigation }: Props) {
                       resizeMode="cover"
                     />
                   ) : (
-                    <View style={[styles.appIconFallback, isLocked && styles.appIconFallbackLocked]}>
-                      <Text style={styles.appIconLetter}>
+                    <View
+                      style={[
+                        styles.appIconFallback,
+                        { backgroundColor: isLocked ? colors.accent : colors.primaryBtn },
+                      ]}
+                    >
+                      <Text style={[styles.appIconLetter, { color: isLocked ? '#FFFFFF' : colors.primaryBtnText }]}>
                         {item.name.charAt(0).toUpperCase()}
                       </Text>
                     </View>
                   )}
                   <View style={styles.appTextContainer}>
-                    <Text style={styles.appName} numberOfLines={1}>
+                    <Text style={[styles.appName, { color: colors.text }]} numberOfLines={1}>
                       {item.name}
                     </Text>
                     {isLocked ? (
-                      <Text style={styles.appLockedMeta} numberOfLines={1}>
+                      <Text style={[styles.appLockedMeta, { color: colors.lockedMeta }]} numberOfLines={1}>
                         Locked for - {formatRemainingCountdown(lockRule.unlockAt, nowMs)}
                       </Text>
                     ) : (
-                      <Text style={styles.appId} numberOfLines={1}>
+                      <Text style={[styles.appId, { color: colors.textMuted }]} numberOfLines={1}>
                         {item.id}
                       </Text>
                     )}
                   </View>
-                  <Text style={isLocked ? styles.extendAction : styles.lockAction}>
+                  <Text
+                    style={
+                      isLocked
+                        ? [styles.extendAction, { color: colors.extendText }]
+                        : [styles.lockAction, { color: colors.text }]
+                    }
+                  >
                     {isLocked ? 'Extend' : 'Select'}
                   </Text>
                 </Pressable>
@@ -571,8 +591,8 @@ export function AppPickerScreen({ navigation }: Props) {
         <Animated.View
           style={[
             styles.overlayBackdrop,
+            { backgroundColor: colors.backdrop, opacity: backdropOpacity },
             keyboardVisible ? styles.overlayTopAligned : styles.overlayBottomAligned,
-            { opacity: backdropOpacity },
           ]}
           pointerEvents={selectedApp ? 'auto' : 'none'}
         >
@@ -580,6 +600,7 @@ export function AppPickerScreen({ navigation }: Props) {
           <Animated.View
             style={[
               styles.sheet,
+              { backgroundColor: colors.surface },
               keyboardVisible
                 ? styles.sheetFloatingTop
                 : [styles.sheetDockedBottom, { paddingBottom: Math.max(insets.bottom, 16) + 14 }],
@@ -588,7 +609,9 @@ export function AppPickerScreen({ navigation }: Props) {
               },
             ]}
           >
-            {!keyboardVisible ? <View style={styles.sheetHandle} /> : null}
+            {!keyboardVisible ? (
+              <View style={[styles.sheetHandle, { backgroundColor: colors.handle }]} />
+            ) : null}
             <ScrollView
               style={styles.sheetScroll}
               contentContainerStyle={!keyboardVisible ? styles.sheetScrollSpacious : undefined}
@@ -604,14 +627,21 @@ export function AppPickerScreen({ navigation }: Props) {
                     resizeMode="cover"
                   />
                 ) : (
-                  <FocuZLogo size={!keyboardVisible ? 36 : 24} variant="dark" />
+                  <FocuZLogo size={!keyboardVisible ? 36 : 24} variant={colors.logoVariant} />
                 )}
                 <View style={styles.modalHeaderTextWrap}>
-                  <Text style={[styles.modalTitle, !keyboardVisible && styles.modalTitleLarge]} numberOfLines={1}>
+                  <Text
+                    style={[
+                      styles.modalTitle,
+                      { color: colors.text },
+                      !keyboardVisible && styles.modalTitleLarge,
+                    ]}
+                    numberOfLines={1}
+                  >
                     {renderedExistingLock ? `Extend ${renderedApp.name}` : `Block ${renderedApp.name}`}
                   </Text>
                   {!keyboardVisible ? (
-                    <Text style={styles.modalSubtitleInline}>
+                    <Text style={[styles.modalSubtitleInline, { color: colors.textMuted }]}>
                       {renderedExistingLock
                         ? `Currently locked for - ${formatRemainingCountdown(renderedExistingLock.unlockAt)}`
                         : 'How long do you want to block this app?'}
@@ -620,7 +650,7 @@ export function AppPickerScreen({ navigation }: Props) {
                 </View>
               </View>
               {keyboardVisible ? (
-                <Text style={styles.modalSubtitle}>
+                <Text style={[styles.modalSubtitle, { color: colors.textMuted }]}>
                   {renderedExistingLock
                     ? `Add extra time (currently ${formatRemainingCountdown(renderedExistingLock.unlockAt)} left)`
                     : 'How long do you want to block this app?'}
@@ -635,12 +665,19 @@ export function AppPickerScreen({ navigation }: Props) {
                       key={preset.id}
                       style={({ pressed }) => [
                         styles.presetChip,
-                        active && styles.presetChipActive,
+                        active
+                          ? { backgroundColor: colors.primaryBtn, borderColor: colors.primaryBtn }
+                          : { backgroundColor: colors.surface, borderColor: colors.inputBorder },
                         pressed && styles.chipPressed,
                       ]}
                       onPress={() => handleSelectPreset(preset.id)}
                     >
-                      <Text style={[styles.presetText, active && styles.presetTextActive]}>
+                      <Text
+                        style={[
+                          styles.presetText,
+                          { color: active ? colors.primaryBtnText : colors.text },
+                        ]}
+                      >
                         {preset.label}
                       </Text>
                     </Pressable>
@@ -648,50 +685,59 @@ export function AppPickerScreen({ navigation }: Props) {
                 })}
               </View>
 
-              <Text style={styles.customLabel}>
+              <Text style={[styles.customLabel, { color: colors.textSecondary }]}>
                 Custom duration{' '}
-                <Text style={styles.customMaxHint}>· max 24h / 60m</Text>
+                <Text style={[styles.customMaxHint, { color: colors.textMuted }]}>· max 24h / 60m</Text>
               </Text>
               <View style={styles.customRow}>
                 <View style={styles.customField}>
                   <TextInput
                     style={[
                       styles.customInput,
-                      selectedPresetId === 'custom' && styles.customInputActive,
+                      {
+                        color: colors.text,
+                        borderColor: selectedPresetId === 'custom' ? colors.text : colors.inputBorder,
+                      },
                     ]}
                     keyboardType="number-pad"
                     returnKeyType="next"
                     placeholder="0"
-                    placeholderTextColor="#9CA3AF"
+                    placeholderTextColor={colors.textMuted}
                     maxLength={2}
                     value={customHours}
                     onChangeText={(value) => handleCustomChange('hours', value)}
                   />
-                  <Text style={styles.customUnit}>hr</Text>
+                  <Text style={[styles.customUnit, { color: colors.textMuted }]}>hr</Text>
                 </View>
                 <View style={styles.customField}>
                   <TextInput
                     style={[
                       styles.customInput,
-                      selectedPresetId === 'custom' && styles.customInputActive,
+                      {
+                        color: colors.text,
+                        borderColor: selectedPresetId === 'custom' ? colors.text : colors.inputBorder,
+                      },
                     ]}
                     keyboardType="number-pad"
                     returnKeyType="done"
                     onSubmitEditing={Keyboard.dismiss}
                     placeholder="0"
-                    placeholderTextColor="#9CA3AF"
+                    placeholderTextColor={colors.textMuted}
                     maxLength={2}
                     value={customMinutes}
                     onChangeText={(value) => handleCustomChange('minutes', value)}
                   />
-                  <Text style={styles.customUnit}>min</Text>
+                  <Text style={[styles.customUnit, { color: colors.textMuted }]}>min</Text>
                 </View>
               </View>
 
               <Pressable
                 style={({ pressed }) => [
                   styles.strictRow,
-                  strictMode && styles.strictRowActive,
+                  {
+                    backgroundColor: strictMode ? colors.strictBgActive : colors.strictBg,
+                    borderColor: strictMode ? colors.strictBorderActive : colors.strictBorder,
+                  },
                   pressed && styles.chipPressed,
                 ]}
                 onPress={() => handleToggleStrict(!strictMode)}
@@ -699,24 +745,34 @@ export function AppPickerScreen({ navigation }: Props) {
                 accessibilityState={{ checked: strictMode }}
                 accessibilityLabel="Strict Mode"
               >
-                <Text style={styles.strictLabel} numberOfLines={1}>
+                <Text style={[styles.strictLabel, { color: colors.strictText }]} numberOfLines={1}>
                   Strict Mode
-                  <Text style={styles.strictInlineHint}>
+                  <Text style={[styles.strictInlineHint, { color: colors.strictHint }]}>
                     {strictMode ? ' · No early unlock' : ' · Lock until timer ends'}
                   </Text>
                 </Text>
-                <View style={[styles.toggleTrack, strictMode && styles.toggleTrackActive]}>
+                <View
+                  style={[
+                    styles.toggleTrack,
+                    {
+                      borderColor: colors.strictBorderActive,
+                      backgroundColor: strictMode ? colors.strictBorderActive : colors.surface,
+                    },
+                  ]}
+                >
                   <Animated.View
                     style={[
                       styles.toggleThumb,
-                      strictMode && styles.toggleThumbActive,
-                      { transform: [{ translateX: thumbX }] },
+                      {
+                        backgroundColor: strictMode ? '#FFFFFF' : colors.strictBorderActive,
+                        transform: [{ translateX: thumbX }],
+                      },
                     ]}
                   />
                 </View>
               </Pressable>
 
-              <Text style={styles.summaryText}>
+              <Text style={[styles.summaryText, { color: colors.textMuted }]}>
                 {computedDurationMs > 0
                   ? renderedExistingLock
                     ? `Extended until ${formatUnlockClock(previewUnlockAt)} (${formatDurationSummary(effectivePreviewDurationMs)} total)`
@@ -730,23 +786,25 @@ export function AppPickerScreen({ navigation }: Props) {
                 style={({ pressed }) => [
                   styles.secondaryButton,
                   styles.modalButton,
+                  { backgroundColor: colors.surface, borderColor: colors.inputBorder },
                   pressed && styles.buttonPressed,
                 ]}
                 onPress={closeDurationPicker}
               >
-                <Text style={styles.secondaryButtonText}>Cancel</Text>
+                <Text style={[styles.secondaryButtonText, { color: colors.text }]}>Cancel</Text>
               </Pressable>
               <Pressable
                 style={({ pressed }) => [
                   styles.primaryButton,
                   styles.modalButton,
+                  { backgroundColor: colors.primaryBtn },
                   computedDurationMs <= 0 && styles.buttonDisabled,
                   pressed && computedDurationMs > 0 && styles.buttonPressed,
                 ]}
                 onPress={() => void confirmLock()}
                 disabled={computedDurationMs <= 0}
               >
-                <Text style={styles.primaryButtonText}>
+                <Text style={[styles.primaryButtonText, { color: colors.primaryBtnText }]}>
                   {computedDurationMs > 0
                     ? renderedExistingLock
                       ? `Extend +${formatDurationSummary(computedDurationMs)}`

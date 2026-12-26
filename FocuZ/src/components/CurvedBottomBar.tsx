@@ -9,25 +9,27 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path, Rect } from 'react-native-svg';
 
-export type TabKey = 'home' | 'more' | 'settings';
+import { useTheme } from '../theme/ThemeContext';
 
-export const TAB_ORDER: TabKey[] = ['home', 'more', 'settings'];
+export type TabKey = 'home' | 'groups' | 'more' | 'settings';
+
+export const TAB_ORDER: TabKey[] = ['home', 'groups', 'more', 'settings'];
 
 interface CurvedBottomBarProps {
   activeTab: TabKey;
-  progress: Animated.Value; // 0 = Home, 1 = More, 2 = Settings
+  progress: Animated.Value; // 0 = Home, 1 = Groups, 2 = More, 3 = Settings
   onSelectTab: (tab: TabKey) => void;
 }
 
 const BAR_HEIGHT = 60;
-const BUBBLE_SIZE = 48;
-const NOTCH_WIDTH = 88;
-const NOTCH_DEPTH = 32;
-const SIDE_MARGIN = 22;
+const BUBBLE_SIZE = 44;
+const NOTCH_WIDTH = 74;
+const NOTCH_DEPTH = 30;
+const SIDE_MARGIN = 18;
 const ACTIVE_COLOR = '#FF8A00';
 const INACTIVE_COLOR = '#FFFFFF';
 
-function HomeIcon({ color, size = 22 }: { color: string; size?: number }) {
+function HomeIcon({ color, size = 21 }: { color: string; size?: number }) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
       <Path
@@ -41,7 +43,35 @@ function HomeIcon({ color, size = 22 }: { color: string; size?: number }) {
   );
 }
 
-function MoreIcon({ color, size = 22 }: { color: string; size?: number }) {
+function GroupsIcon({ color, size = 21 }: { color: string; size?: number }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Path
+        d="M12 4L3.5 8.5L12 13L20.5 8.5L12 4Z"
+        stroke={color}
+        strokeWidth={1.9}
+        strokeLinejoin="round"
+        strokeLinecap="round"
+      />
+      <Path
+        d="M4 13L12 17.2L20 13"
+        stroke={color}
+        strokeWidth={1.9}
+        strokeLinejoin="round"
+        strokeLinecap="round"
+      />
+      <Path
+        d="M4 16.8L12 21L20 16.8"
+        stroke={color}
+        strokeWidth={1.9}
+        strokeLinejoin="round"
+        strokeLinecap="round"
+      />
+    </Svg>
+  );
+}
+
+function MoreIcon({ color, size = 20 }: { color: string; size?: number }) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
       <Rect x={4} y={4} width={6.5} height={6.5} rx={2} stroke={color} strokeWidth={1.9} />
@@ -52,7 +82,7 @@ function MoreIcon({ color, size = 22 }: { color: string; size?: number }) {
   );
 }
 
-function SettingsIcon({ color, size = 22 }: { color: string; size?: number }) {
+function SettingsIcon({ color, size = 21 }: { color: string; size?: number }) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
       <Path
@@ -72,8 +102,8 @@ function SettingsIcon({ color, size = 22 }: { color: string; size?: number }) {
 }
 
 /**
- * Floating 3-tab curved-notch bottom navigation bar driven natively by a single
- * Animated.Value (0 = Home, 1 = More, 2 = Settings) for smooth 60fps motion.
+ * Floating 4-tab curved-notch bottom navigation bar driven natively by a single
+ * Animated.Value (0 = Home, 1 = Groups, 2 = More, 3 = Settings).
  */
 export function CurvedBottomBar({
   activeTab,
@@ -82,12 +112,12 @@ export function CurvedBottomBar({
 }: CurvedBottomBarProps) {
   const insets = useSafeAreaInsets();
   const { width: screenWidth } = useWindowDimensions();
+  const { colors } = useTheme();
 
-  const barWidth = Math.max(260, screenWidth - SIDE_MARGIN * 2);
+  const barWidth = Math.max(280, screenWidth - SIDE_MARGIN * 2);
   const tabCount = TAB_ORDER.length;
   const tabWidth = barWidth / tabCount;
 
-  // Wide SVG bar with a centered smooth cradle notch that slides inside the clipped pill.
   const wingWidth = barWidth;
   const svgWidth = wingWidth * 2 + NOTCH_WIDTH;
   const notchStart = wingWidth;
@@ -96,9 +126,9 @@ export function CurvedBottomBar({
 
   const barPath = [
     `M 0 0`,
-    `L ${notchStart - 10} 0`,
-    `C ${notchStart + 8} 0, ${notchStart + 14} ${NOTCH_DEPTH}, ${notchCenter} ${NOTCH_DEPTH}`,
-    `C ${notchEnd - 14} ${NOTCH_DEPTH}, ${notchEnd - 8} 0, ${notchEnd + 10} 0`,
+    `L ${notchStart - 8} 0`,
+    `C ${notchStart + 6} 0, ${notchStart + 12} ${NOTCH_DEPTH}, ${notchCenter} ${NOTCH_DEPTH}`,
+    `C ${notchEnd - 12} ${NOTCH_DEPTH}, ${notchEnd - 6} 0, ${notchEnd + 8} 0`,
     `L ${svgWidth} 0`,
     `L ${svgWidth} ${BAR_HEIGHT}`,
     `L 0 ${BAR_HEIGHT}`,
@@ -108,73 +138,61 @@ export function CurvedBottomBar({
   const centers = TAB_ORDER.map((_, index) => tabWidth * (index + 0.5));
 
   const bgTranslateX = progress.interpolate({
-    inputRange: [0, 1, 2],
+    inputRange: [0, 1, 2, 3],
     outputRange: centers.map((cx) => cx - notchCenter),
   });
 
   const bubbleTranslateX = progress.interpolate({
-    inputRange: [0, 1, 2],
+    inputRange: [0, 1, 2, 3],
     outputRange: centers.map((cx) => cx - BUBBLE_SIZE / 2),
   });
 
   const bubbleScale = progress.interpolate({
-    inputRange: [0, 0.5, 1, 1.5, 2],
-    outputRange: [1, 0.88, 1, 0.88, 1],
+    inputRange: [0, 0.5, 1, 1.5, 2, 2.5, 3],
+    outputRange: [1, 0.88, 1, 0.88, 1, 0.88, 1],
   });
 
-  const homeActiveOpacity = progress.interpolate({
-    inputRange: [0, 0.45, 1, 2],
-    outputRange: [1, 0, 0, 0],
-  });
-  const moreActiveOpacity = progress.interpolate({
-    inputRange: [0, 0.55, 1, 1.45, 2],
-    outputRange: [0, 0, 1, 0, 0],
-  });
-  const settingsActiveOpacity = progress.interpolate({
-    inputRange: [0, 1, 1.55, 2],
-    outputRange: [0, 0, 0, 1],
-  });
+  const activeOpacity = (idx: number) =>
+    progress.interpolate({
+      inputRange: TAB_ORDER.map((_, i) => i),
+      outputRange: TAB_ORDER.map((_, i) => (i === idx ? 1 : 0)),
+    });
 
-  const homeInactiveOpacity = progress.interpolate({
-    inputRange: [0, 0.45, 1, 2],
-    outputRange: [0, 0.7, 1, 1],
-  });
-  const moreInactiveOpacity = progress.interpolate({
-    inputRange: [0, 0.55, 1, 1.45, 2],
-    outputRange: [1, 0.7, 0, 0.7, 1],
-  });
-  const settingsInactiveOpacity = progress.interpolate({
-    inputRange: [0, 1, 1.55, 2],
-    outputRange: [1, 1, 0.7, 0],
-  });
+  const inactiveOpacity = (idx: number) =>
+    progress.interpolate({
+      inputRange: TAB_ORDER.map((_, i) => i),
+      outputRange: TAB_ORDER.map((_, i) => (i === idx ? 0 : 1)),
+    });
 
   const bottomOffset = Math.max(insets.bottom, 14);
 
   return (
     <View style={[styles.outer, { bottom: bottomOffset }]} pointerEvents="box-none">
       <View style={[styles.barContainer, { width: barWidth }]}>
-        {/* Floating black bubble with active orange icon */}
         <Animated.View
           pointerEvents="none"
           style={[
             styles.bubble,
             {
+              backgroundColor: colors.navBarBg,
               transform: [{ translateX: bubbleTranslateX }, { scale: bubbleScale }],
             },
           ]}
         >
-          <Animated.View style={[styles.bubbleIcon, { opacity: homeActiveOpacity }]}>
-            <HomeIcon color={ACTIVE_COLOR} size={23} />
+          <Animated.View style={[styles.bubbleIcon, { opacity: activeOpacity(0) }]}>
+            <HomeIcon color={ACTIVE_COLOR} size={22} />
           </Animated.View>
-          <Animated.View style={[styles.bubbleIcon, { opacity: moreActiveOpacity }]}>
-            <MoreIcon color={ACTIVE_COLOR} size={21} />
+          <Animated.View style={[styles.bubbleIcon, { opacity: activeOpacity(1) }]}>
+            <GroupsIcon color={ACTIVE_COLOR} size={22} />
           </Animated.View>
-          <Animated.View style={[styles.bubbleIcon, { opacity: settingsActiveOpacity }]}>
-            <SettingsIcon color={ACTIVE_COLOR} size={23} />
+          <Animated.View style={[styles.bubbleIcon, { opacity: activeOpacity(2) }]}>
+            <MoreIcon color={ACTIVE_COLOR} size={20} />
+          </Animated.View>
+          <Animated.View style={[styles.bubbleIcon, { opacity: activeOpacity(3) }]}>
+            <SettingsIcon color={ACTIVE_COLOR} size={22} />
           </Animated.View>
         </Animated.View>
 
-        {/* Rounded pill clipping the sliding curved-notch SVG bar */}
         <View style={styles.pillClip}>
           <Animated.View
             style={[
@@ -183,12 +201,11 @@ export function CurvedBottomBar({
             ]}
           >
             <Svg width={svgWidth} height={BAR_HEIGHT}>
-              <Path d={barPath} fill="#000000" />
+              <Path d={barPath} fill={colors.navBarBg} />
             </Svg>
           </Animated.View>
         </View>
 
-        {/* Interactive touch targets & inactive white icons */}
         <View style={styles.touchRow}>
           <Pressable
             style={styles.tabButton}
@@ -197,8 +214,20 @@ export function CurvedBottomBar({
             accessibilityState={{ selected: activeTab === 'home' }}
             accessibilityLabel="Home"
           >
-            <Animated.View style={{ opacity: homeInactiveOpacity }}>
-              <HomeIcon color={INACTIVE_COLOR} size={21} />
+            <Animated.View style={{ opacity: inactiveOpacity(0) }}>
+              <HomeIcon color={colors.navBarInactive} />
+            </Animated.View>
+          </Pressable>
+
+          <Pressable
+            style={styles.tabButton}
+            onPress={() => onSelectTab('groups')}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: activeTab === 'groups' }}
+            accessibilityLabel="Focus Groups"
+          >
+            <Animated.View style={{ opacity: inactiveOpacity(1) }}>
+              <GroupsIcon color={colors.navBarInactive} />
             </Animated.View>
           </Pressable>
 
@@ -209,8 +238,8 @@ export function CurvedBottomBar({
             accessibilityState={{ selected: activeTab === 'more' }}
             accessibilityLabel="More options"
           >
-            <Animated.View style={{ opacity: moreInactiveOpacity }}>
-              <MoreIcon color={INACTIVE_COLOR} size={20} />
+            <Animated.View style={{ opacity: inactiveOpacity(2) }}>
+              <MoreIcon color={colors.navBarInactive} />
             </Animated.View>
           </Pressable>
 
@@ -221,8 +250,8 @@ export function CurvedBottomBar({
             accessibilityState={{ selected: activeTab === 'settings' }}
             accessibilityLabel="Settings"
           >
-            <Animated.View style={{ opacity: settingsInactiveOpacity }}>
-              <SettingsIcon color={INACTIVE_COLOR} size={21} />
+            <Animated.View style={{ opacity: inactiveOpacity(3) }}>
+              <SettingsIcon color={colors.navBarInactive} />
             </Animated.View>
           </Pressable>
         </View>
@@ -259,7 +288,7 @@ const styles = StyleSheet.create({
   },
   bubble: {
     position: 'absolute',
-    top: -22,
+    top: -20,
     left: 0,
     width: BUBBLE_SIZE,
     height: BUBBLE_SIZE,

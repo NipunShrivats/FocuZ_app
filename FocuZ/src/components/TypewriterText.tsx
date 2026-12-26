@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { StyleSheet, Text, type TextStyle } from 'react-native';
 
+import { useTheme } from '../theme/ThemeContext';
+
 interface TypewriterTextProps {
   text: string;
   style?: TextStyle;
@@ -22,6 +24,7 @@ export function TypewriterText({
   holdDurationMs = 1500,
   pauseBeforeRetypeMs = 380,
 }: TypewriterTextProps) {
+  const { colors } = useTheme();
   const [displayed, setDisplayed] = useState('');
   const [isDeleting, setIsDeleting] = useState(false);
   const [cursorVisible, setCursorVisible] = useState(true);
@@ -67,7 +70,7 @@ export function TypewriterText({
   }, [deleteSpeedMs, displayed, holdDurationMs, isDeleting, pauseBeforeRetypeMs, text, typeSpeedMs]);
 
   return (
-    <Text style={[styles.text, style]} accessibilityLabel={text}>
+    <Text style={[styles.text, { color: colors.text }, style]} accessibilityLabel={text}>
       {displayed}
       <Text style={[styles.cursor, !cursorVisible && styles.cursorHidden]}>|</Text>
     </Text>

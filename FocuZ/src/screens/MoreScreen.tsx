@@ -3,20 +3,18 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { FocuZLogo } from '../components/FocuZLogo';
+import { useTheme } from '../theme/ThemeContext';
 
 interface MoreScreenProps {
   onOpenAppPicker: () => void;
   onOpenPermissions: () => void;
+  onOpenGroups: () => void;
 }
 
 const UPCOMING_OPTIONS = [
   {
     title: 'Daily Schedules',
     description: 'Auto-block selected apps on recurring times each day.',
-  },
-  {
-    title: 'Focus Groups',
-    description: 'Bundle social, video, or gaming apps to lock in one tap.',
   },
   {
     title: 'Usage Insights',
@@ -28,24 +26,29 @@ const UPCOMING_OPTIONS = [
   },
 ];
 
-export function MoreScreen({ onOpenAppPicker, onOpenPermissions }: MoreScreenProps) {
+export function MoreScreen({
+  onOpenAppPicker,
+  onOpenPermissions,
+  onOpenGroups,
+}: MoreScreenProps) {
   const insets = useSafeAreaInsets();
+  const { colors } = useTheme();
 
   return (
     <View
       style={[
         styles.container,
-        {
-          paddingTop: insets.top + 16,
-        },
+        { backgroundColor: colors.bg, paddingTop: insets.top + 16 },
       ]}
     >
       <View style={styles.header}>
         <View style={styles.brandRow}>
-          <FocuZLogo size={36} variant="dark" />
+          <FocuZLogo size={36} variant={colors.logoVariant} />
           <View>
-            <Text style={styles.title}>More</Text>
-            <Text style={styles.subtitle}>Quick actions &amp; upcoming tools</Text>
+            <Text style={[styles.title, { color: colors.text }]}>More</Text>
+            <Text style={[styles.subtitle, { color: colors.textMuted }]}>
+              Quick actions &amp; upcoming tools
+            </Text>
           </View>
         </View>
       </View>
@@ -54,42 +57,77 @@ export function MoreScreen({ onOpenAppPicker, onOpenPermissions }: MoreScreenPro
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{ paddingBottom: Math.max(insets.bottom, 14) + 104 }}
       >
-        <Text style={styles.sectionLabel}>Quick Actions</Text>
-        <View style={styles.cardGroup}>
+        <Text style={[styles.sectionLabel, { color: colors.textMuted }]}>Quick Actions</Text>
+        <View
+          style={[
+            styles.cardGroup,
+            { backgroundColor: colors.surface, borderColor: colors.border },
+          ]}
+        >
           <Pressable
             style={({ pressed }) => [styles.actionRow, pressed && styles.rowPressed]}
             onPress={onOpenAppPicker}
           >
             <View style={styles.actionText}>
-              <Text style={styles.cardTitle}>Pick &amp; Lock Apps</Text>
-              <Text style={styles.cardHint}>Browse installed apps or extend active locks</Text>
+              <Text style={[styles.cardTitle, { color: colors.text }]}>Pick &amp; Lock Apps</Text>
+              <Text style={[styles.cardHint, { color: colors.textMuted }]}>
+                Browse installed apps or extend active locks
+              </Text>
             </View>
-            <Text style={styles.actionArrow}>→</Text>
+            <Text style={[styles.actionArrow, { color: colors.accent }]}>→</Text>
           </Pressable>
-          <View style={styles.divider} />
+          <View style={[styles.divider, { backgroundColor: colors.divider }]} />
+          <Pressable
+            style={({ pressed }) => [styles.actionRow, pressed && styles.rowPressed]}
+            onPress={onOpenGroups}
+          >
+            <View style={styles.actionText}>
+              <Text style={[styles.cardTitle, { color: colors.text }]}>Focus Groups</Text>
+              <Text style={[styles.cardHint, { color: colors.textMuted }]}>
+                Create app bundles and lock them in one tap
+              </Text>
+            </View>
+            <Text style={[styles.actionArrow, { color: colors.accent }]}>→</Text>
+          </Pressable>
+          <View style={[styles.divider, { backgroundColor: colors.divider }]} />
           <Pressable
             style={({ pressed }) => [styles.actionRow, pressed && styles.rowPressed]}
             onPress={onOpenPermissions}
           >
             <View style={styles.actionText}>
-              <Text style={styles.cardTitle}>Check Permissions</Text>
-              <Text style={styles.cardHint}>Verify Usage Access &amp; Overlay status</Text>
+              <Text style={[styles.cardTitle, { color: colors.text }]}>Check Permissions</Text>
+              <Text style={[styles.cardHint, { color: colors.textMuted }]}>
+                Verify Usage Access &amp; Overlay status
+              </Text>
             </View>
-            <Text style={styles.actionArrow}>→</Text>
+            <Text style={[styles.actionArrow, { color: colors.accent }]}>→</Text>
           </Pressable>
         </View>
 
-        <Text style={styles.sectionLabel}>Coming Soon</Text>
+        <Text style={[styles.sectionLabel, { color: colors.textMuted }]}>Coming Soon</Text>
         <View style={styles.grid}>
           {UPCOMING_OPTIONS.map((item) => (
-            <View key={item.title} style={styles.optionCard}>
+            <View
+              key={item.title}
+              style={[
+                styles.optionCard,
+                { backgroundColor: colors.surface, borderColor: colors.border },
+              ]}
+            >
               <View style={styles.optionHeader}>
-                <Text style={styles.optionTitle}>{item.title}</Text>
-                <View style={styles.soonBadge}>
-                  <Text style={styles.soonText}>Soon</Text>
+                <Text style={[styles.optionTitle, { color: colors.text }]}>{item.title}</Text>
+                <View
+                  style={[
+                    styles.soonBadge,
+                    { backgroundColor: colors.soonBg, borderColor: colors.soonBorder },
+                  ]}
+                >
+                  <Text style={[styles.soonText, { color: colors.soonText }]}>Soon</Text>
                 </View>
               </View>
-              <Text style={styles.optionDescription}>{item.description}</Text>
+              <Text style={[styles.optionDescription, { color: colors.textMuted }]}>
+                {item.description}
+              </Text>
             </View>
           ))}
         </View>

@@ -13,8 +13,9 @@ export interface LockRule {
 }
 
 export interface PermissionStatus {
-  usageAccessGranted: boolean; // Android UsageStats / iOS FamilyControls auth
-  overlayGranted: boolean;     // Android Draw Over Apps (always true on iOS)
+  usageAccessGranted: boolean;    // Android UsageStats / iOS FamilyControls auth
+  overlayGranted: boolean;        // Android Draw Over Apps (always true on iOS)
+  notificationsGranted?: boolean; // Android 13+ POST_NOTIFICATIONS (optional)
 }
 
 export interface AppBlockerBridgeSpec {

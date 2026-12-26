@@ -17,18 +17,19 @@ import {
   removeStoredLock,
   setStoredLocks,
 } from '../storage/lockStore';
+import { useTheme } from '../theme/ThemeContext';
 
 interface HomeScreenProps {
   onOpenAppPicker: () => void;
   isFocused: boolean;
 }
 
-function PlusIcon() {
+function PlusIcon({ color }: { color: string }) {
   return (
     <Svg width={20} height={20} viewBox="0 0 24 24" fill="none">
       <Path
         d="M12 5V19M5 12H19"
-        stroke="#111827"
+        stroke={color}
         strokeWidth={2.2}
         strokeLinecap="round"
       />
@@ -38,6 +39,7 @@ function PlusIcon() {
 
 export function HomeScreen({ onOpenAppPicker, isFocused }: HomeScreenProps) {
   const insets = useSafeAreaInsets();
+  const { colors } = useTheme();
   const [locks, setLocks] = useState<LockRule[]>(() => getStoredLocks());
   const [userName, setUserNameState] = useState<string>(() => getUserName());
   const [, setTick] = useState(0);
@@ -92,6 +94,7 @@ export function HomeScreen({ onOpenAppPicker, isFocused }: HomeScreenProps) {
       style={[
         styles.container,
         {
+          backgroundColor: colors.bg,
           paddingTop: insets.top + 16,
           paddingBottom: bottomBarSpace,
         },
@@ -99,10 +102,10 @@ export function HomeScreen({ onOpenAppPicker, isFocused }: HomeScreenProps) {
     >
       <View style={styles.header}>
         <View style={styles.brandRow}>
-          <FocuZLogo size={36} variant="dark" />
+          <FocuZLogo size={36} variant={colors.logoVariant} />
           <View>
-            <Text style={styles.title}>FocuZ</Text>
-            <Text style={styles.subtitle}>
+            <Text style={[styles.title, { color: colors.text }]}>FocuZ</Text>
+            <Text style={[styles.subtitle, { color: colors.textMuted }]}>
               {hasLocks
                 ? `${locks.length} active lock${locks.length === 1 ? '' : 's'} today`
                 : 'No apps blocked right now'}
@@ -112,12 +115,16 @@ export function HomeScreen({ onOpenAppPicker, isFocused }: HomeScreenProps) {
 
         {hasLocks ? (
           <Pressable
-            style={({ pressed }) => [styles.addButton, pressed && styles.addButtonPressed]}
+            style={({ pressed }) => [
+              styles.addButton,
+              { backgroundColor: colors.surface, borderColor: colors.border },
+              pressed && styles.addButtonPressed,
+            ]}
             onPress={onOpenAppPicker}
             accessibilityRole="button"
             accessibilityLabel="Add app to lock"
           >
-            <PlusIcon />
+            <PlusIcon color={colors.text} />
           </Pressable>
         ) : null}
       </View>
@@ -140,12 +147,20 @@ export function HomeScreen({ onOpenAppPicker, isFocused }: HomeScreenProps) {
       ) : (
         <View style={styles.emptyCenter}>
           <TypewriterText text={userName ? `Welcome ${userName}` : 'Welcome'} />
-          <Text style={styles.emptyText}>Block distracting apps for today.</Text>
+          <Text style={[styles.emptyText, { color: colors.textMuted }]}>
+            Block distracting apps for today.
+          </Text>
           <Pressable
-            style={({ pressed }) => [styles.startButton, pressed && styles.buttonPressed]}
+            style={({ pressed }) => [
+              styles.startButton,
+              { backgroundColor: colors.primaryBtn },
+              pressed && styles.buttonPressed,
+            ]}
             onPress={onOpenAppPicker}
           >
-            <Text style={styles.startButtonText}>Start FocuZ</Text>
+            <Text style={[styles.startButtonText, { color: colors.primaryBtnText }]}>
+              Start FocuZ
+            </Text>
           </Pressable>
         </View>
       )}

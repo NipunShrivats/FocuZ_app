@@ -13,6 +13,7 @@ import {
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 
 import { FocuZLogo } from './FocuZLogo';
+import { useTheme } from '../theme/ThemeContext';
 
 interface ContactDeveloperOverlayProps {
   visible: boolean;
@@ -91,6 +92,7 @@ function SocialIcon({ id, color }: { id: SocialLink['id']; color: string }) {
 }
 
 export function ContactDeveloperOverlay({ visible, onClose }: ContactDeveloperOverlayProps) {
+  const { colors, isDark } = useTheme();
   const [rendered, setRendered] = useState(visible);
   const backdropOpacity = useRef(new Animated.Value(0)).current;
   const cardScale = useRef(new Animated.Value(0.94)).current;
@@ -175,50 +177,73 @@ export function ContactDeveloperOverlay({ visible, onClose }: ContactDeveloperOv
 
   return (
     <Animated.View
-      style={[styles.backdrop, { opacity: backdropOpacity }]}
+      style={[styles.backdrop, { backgroundColor: colors.backdrop, opacity: backdropOpacity }]}
       pointerEvents={visible ? 'auto' : 'none'}
     >
       <Pressable style={styles.dismissArea} onPress={onClose} />
       <Animated.View
         style={[
           styles.card,
-          { transform: [{ translateY: cardTranslateY }, { scale: cardScale }] },
+          {
+            backgroundColor: colors.surface,
+            borderColor: colors.border,
+            borderWidth: isDark ? 1 : 0,
+            transform: [{ translateY: cardTranslateY }, { scale: cardScale }],
+          },
         ]}
       >
         <View style={styles.header}>
-          <FocuZLogo size={40} variant="dark" />
+          <FocuZLogo size={40} variant={colors.logoVariant} />
           <View style={styles.headerText}>
-            <Text style={styles.title}>Contact Developer</Text>
-            <Text style={styles.subtitle}>Nipun Shrivats · Creator of FocuZ</Text>
+            <Text style={[styles.title, { color: colors.text }]}>Contact Developer</Text>
+            <Text style={[styles.subtitle, { color: colors.textMuted }]}>
+              Nipun Shrivats · Creator of FocuZ
+            </Text>
           </View>
         </View>
 
         <View style={styles.linkList}>
-          {SOCIAL_LINKS.map((item) => (
-            <Pressable
-              key={item.id}
-              style={({ pressed }) => [styles.linkRow, pressed && styles.linkRowPressed]}
-              onPress={() => void handleOpenLink(item)}
-              accessibilityRole="link"
-              accessibilityLabel={`${item.label} ${item.handle}`}
-            >
-              <View style={styles.iconCircle}>
-                <SocialIcon id={item.id} color={item.accent} />
-              </View>
-              <View style={styles.linkText}>
-                <Text style={styles.linkLabel}>{item.label}</Text>
-                <Text style={styles.linkHandle}>{item.handle}</Text>
-              </View>
-              <Text style={styles.arrow}>↗</Text>
-            </Pressable>
-          ))}
+          {SOCIAL_LINKS.map((item) => {
+            const iconColor = item.id === 'github' && isDark ? '#F9FAFB' : item.accent;
+            return (
+              <Pressable
+                key={item.id}
+                style={({ pressed }) => [
+                  styles.linkRow,
+                  { backgroundColor: colors.bg, borderColor: colors.border },
+                  pressed && styles.linkRowPressed,
+                ]}
+                onPress={() => void handleOpenLink(item)}
+                accessibilityRole="link"
+                accessibilityLabel={`${item.label} ${item.handle}`}
+              >
+                <View
+                  style={[
+                    styles.iconCircle,
+                    { backgroundColor: colors.surface, borderColor: colors.border },
+                  ]}
+                >
+                  <SocialIcon id={item.id} color={iconColor} />
+                </View>
+                <View style={styles.linkText}>
+                  <Text style={[styles.linkLabel, { color: colors.text }]}>{item.label}</Text>
+                  <Text style={[styles.linkHandle, { color: colors.textMuted }]}>{item.handle}</Text>
+                </View>
+                <Text style={[styles.arrow, { color: colors.accent }]}>↗</Text>
+              </Pressable>
+            );
+          })}
         </View>
 
         <Pressable
-          style={({ pressed }) => [styles.closeButton, pressed && styles.closeButtonPressed]}
+          style={({ pressed }) => [
+            styles.closeButton,
+            { backgroundColor: colors.primaryBtn },
+            pressed && styles.closeButtonPressed,
+          ]}
           onPress={onClose}
         >
-          <Text style={styles.closeButtonText}>Close</Text>
+          <Text style={[styles.closeButtonText, { color: colors.primaryBtnText }]}>Close</Text>
         </Pressable>
       </Animated.View>
     </Animated.View>

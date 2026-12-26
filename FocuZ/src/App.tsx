@@ -8,14 +8,17 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AppBlockerBridge } from './bridge/AppBlockerBridge';
 import { LoadingScreen } from './components/LoadingScreen';
 import { AppPickerScreen } from './screens/AppPickerScreen';
+import { GroupEditorScreen } from './screens/GroupEditorScreen';
 import { MainTabsScreen } from './screens/MainTabsScreen';
 import { NameOnboardingScreen } from './screens/NameOnboardingScreen';
 import { PermissionsScreen } from './screens/PermissionsScreen';
 import { getUserName } from './storage/lockStore';
+import { ThemeProvider, useTheme } from './theme/ThemeContext';
 
 export type RootStackParamList = {
   Main: undefined;
   AppPicker: undefined;
+  GroupEditor: { groupId?: string };
   Permissions: undefined;
 };
 
@@ -23,7 +26,8 @@ type StartupStep = 'checking' | 'permissions' | 'name' | 'main';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
-export default function App() {
+function AppContent() {
+  const { colors } = useTheme();
   const [showSplash, setShowSplash] = useState(true);
   const [splashDone, setSplashDone] = useState(false);
   const [step, setStep] = useState<StartupStep>('checking');
@@ -108,68 +112,83 @@ export default function App() {
     });
   }, [splashDone, splashOpacity, step]);
 
+  const activeStatusStyle = showSplash ? 'light' : colors.statusBarStyle;
+
+  return (
+    <View style={[styles.root, { backgroundColor: colors.bg }]}>
+      {step === 'main' ? (
+        <NavigationContainer>
+          <StatusBar style={activeStatusStyle} />
+          <Stack.Navigator
+            initialRouteName="Main"
+            screenOptions={{
+              animation: 'slide_from_right',
+              animationDuration: 260,
+              headerShadowVisible: false,
+              headerStyle: { backgroundColor: colors.bg },
+              headerTintColor: colors.text,
+              headerTitleStyle: { fontWeight: '700', color: colors.text },
+              contentStyle: { backgroundColor: colors.bg },
+            }}
+          >
+            <Stack.Screen
+              name="Main"
+              component={MainTabsScreen}
+              options={{ headerShown: false }}
+            />
+            <Stack.Screen
+              name="AppPicker"
+              component={AppPickerScreen}
+              options={{ title: 'Pick Apps' }}
+            />
+            <Stack.Screen
+              name="GroupEditor"
+              component={GroupEditorScreen}
+              options={{ title: 'New Group' }}
+            />
+            <Stack.Screen
+              name="Permissions"
+              component={PermissionsScreen}
+              options={{ title: 'Permissions' }}
+            />
+          </Stack.Navigator>
+        </NavigationContainer>
+      ) : step === 'permissions' ? (
+        <Animated.View
+          style={[styles.stepWrap, { opacity: stepOpacity }]}
+          pointerEvents={isTransitioning ? 'none' : 'auto'}
+        >
+          <StatusBar style={activeStatusStyle} />
+          <PermissionsScreen onContinue={handlePermissionsComplete} />
+        </Animated.View>
+      ) : step === 'name' ? (
+        <Animated.View
+          style={[styles.stepWrap, { opacity: stepOpacity }]}
+          pointerEvents={isTransitioning ? 'none' : 'auto'}
+        >
+          <StatusBar style={activeStatusStyle} />
+          <NameOnboardingScreen onComplete={handleNameComplete} isActive={!showSplash} />
+        </Animated.View>
+      ) : null}
+
+      {showSplash ? (
+        <Animated.View
+          style={[styles.splashOverlay, { opacity: splashOpacity }]}
+          pointerEvents={splashDone && step !== 'checking' ? 'none' : 'auto'}
+        >
+          <LoadingScreen onFinish={handleSplashFinish} durationMs={850} />
+        </Animated.View>
+      ) : null}
+    </View>
+  );
+}
+
+export default function App() {
   return (
     <SafeAreaProvider>
-      <View style={styles.root}>
-        {step === 'main' ? (
-          <NavigationContainer>
-            <StatusBar style={showSplash ? 'light' : 'dark'} />
-            <Stack.Navigator
-              initialRouteName="Main"
-              screenOptions={{
-                animation: 'slide_from_right',
-                animationDuration: 260,
-                headerShadowVisible: false,
-                headerStyle: { backgroundColor: '#F9FAFB' },
-                headerTintColor: '#111827',
-                headerTitleStyle: { fontWeight: '700' },
-                contentStyle: { backgroundColor: '#F9FAFB' },
-              }}
-            >
-              <Stack.Screen
-                name="Main"
-                component={MainTabsScreen}
-                options={{ headerShown: false }}
-              />
-              <Stack.Screen
-                name="AppPicker"
-                component={AppPickerScreen}
-                options={{ title: 'Pick Apps' }}
-              />
-              <Stack.Screen
-                name="Permissions"
-                component={PermissionsScreen}
-                options={{ title: 'Permissions' }}
-              />
-            </Stack.Navigator>
-          </NavigationContainer>
-        ) : step === 'permissions' ? (
-          <Animated.View
-            style={[styles.stepWrap, { opacity: stepOpacity }]}
-            pointerEvents={isTransitioning ? 'none' : 'auto'}
-          >
-            <StatusBar style={showSplash ? 'light' : 'dark'} />
-            <PermissionsScreen onContinue={handlePermissionsComplete} />
-          </Animated.View>
-        ) : step === 'name' ? (
-          <Animated.View
-            style={[styles.stepWrap, { opacity: stepOpacity }]}
-            pointerEvents={isTransitioning ? 'none' : 'auto'}
-          >
-            <StatusBar style={showSplash ? 'light' : 'dark'} />
-            <NameOnboardingScreen onComplete={handleNameComplete} isActive={!showSplash} />
-          </Animated.View>
-        ) : null}
-
-        {showSplash ? (
-          <Animated.View
-            style={[styles.splashOverlay, { opacity: splashOpacity }]}
-            pointerEvents={splashDone && step !== 'checking' ? 'none' : 'auto'}
-          >
-            <LoadingScreen onFinish={handleSplashFinish} durationMs={850} />
-          </Animated.View>
-        ) : null}
-      </View>
+      <ThemeProvider>
+        <AppContent />
+      </ThemeProvider>
     </SafeAreaProvider>
   );
 }
@@ -177,7 +196,6 @@ export default function App() {
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: '#F9FAFB',
   },
   stepWrap: {
     flex: 1,

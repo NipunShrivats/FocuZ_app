@@ -14,6 +14,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { FocuZLogo } from '../components/FocuZLogo';
 import { setUserName } from '../storage/lockStore';
+import { useTheme } from '../theme/ThemeContext';
 
 interface NameOnboardingScreenProps {
   onComplete: (name: string) => void;
@@ -22,6 +23,7 @@ interface NameOnboardingScreenProps {
 
 export function NameOnboardingScreen({ onComplete, isActive = true }: NameOnboardingScreenProps) {
   const insets = useSafeAreaInsets();
+  const { colors } = useTheme();
   const [name, setName] = useState('');
   const [keyboardVisible, setKeyboardVisible] = useState(false);
   const inputRef = useRef<React.ComponentRef<typeof TextInput>>(null);
@@ -85,6 +87,7 @@ export function NameOnboardingScreen({ onComplete, isActive = true }: NameOnboar
       style={[
         styles.container,
         {
+          backgroundColor: colors.bg,
           paddingTop: insets.top + (keyboardVisible ? 32 : 72),
           paddingBottom: Math.max(insets.bottom, 24),
         },
@@ -98,17 +101,26 @@ export function NameOnboardingScreen({ onComplete, isActive = true }: NameOnboar
         ]}
       >
         <View style={styles.logoWrap}>
-          <FocuZLogo size={64} variant="dark" />
+          <FocuZLogo size={64} variant={colors.logoVariant} />
         </View>
 
-        <Text style={styles.title}>Welcome to FocuZ</Text>
-        <Text style={styles.subtitle}>Pick a nickname for your home screen</Text>
+        <Text style={[styles.title, { color: colors.text }]}>Welcome to FocuZ</Text>
+        <Text style={[styles.subtitle, { color: colors.textMuted }]}>
+          Pick a nickname for your home screen
+        </Text>
 
         <TextInput
           ref={inputRef}
-          style={styles.input}
+          style={[
+            styles.input,
+            {
+              backgroundColor: colors.surface,
+              borderColor: colors.inputBorder,
+              color: colors.text,
+            },
+          ]}
           placeholder="Enter your nickname"
-          placeholderTextColor="#9CA3AF"
+          placeholderTextColor={colors.textMuted}
           value={name}
           onChangeText={handleNameChange}
           autoCapitalize="words"
@@ -117,20 +129,21 @@ export function NameOnboardingScreen({ onComplete, isActive = true }: NameOnboar
           returnKeyType="done"
           onSubmitEditing={handleContinue}
         />
-        <Text style={styles.helperText}>
+        <Text style={[styles.helperText, { color: colors.textMuted }]}>
           Max 8 characters · letters and numbers only
         </Text>
 
         <Pressable
           style={({ pressed }) => [
             styles.button,
+            { backgroundColor: colors.primaryBtn },
             !trimmed && styles.buttonDisabled,
             pressed && trimmed && styles.buttonPressed,
           ]}
           onPress={handleContinue}
           disabled={!trimmed}
         >
-          <Text style={styles.buttonText}>Continue</Text>
+          <Text style={[styles.buttonText, { color: colors.primaryBtnText }]}>Continue</Text>
         </Pressable>
       </Animated.View>
     </View>

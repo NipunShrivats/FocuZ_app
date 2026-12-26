@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { Animated, Easing, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import type { LockRule } from '../bridge/types';
+import { useTheme } from '../theme/ThemeContext';
 
 interface LockCardProps {
   rule: LockRule;
@@ -23,6 +24,7 @@ function formatRemaining(unlockAt: number): string {
 }
 
 export function LockCard({ rule, onUnlock }: LockCardProps) {
+  const { colors } = useTheme();
   const remaining = formatRemaining(rule.unlockAt);
   const opacity = useRef(new Animated.Value(0)).current;
   const translateY = useRef(new Animated.Value(12)).current;
@@ -45,28 +47,42 @@ export function LockCard({ rule, onUnlock }: LockCardProps) {
   }, [opacity, translateY]);
 
   return (
-    <Animated.View style={[styles.card, { opacity, transform: [{ translateY }] }]}>
+    <Animated.View
+      style={[
+        styles.card,
+        {
+          backgroundColor: colors.surface,
+          borderColor: colors.border,
+          opacity,
+          transform: [{ translateY }],
+        },
+      ]}
+    >
       <View style={styles.info}>
-        <Text style={styles.appName} numberOfLines={1}>
+        <Text style={[styles.appName, { color: colors.text }]} numberOfLines={1}>
           {rule.appName}
         </Text>
-        <Text style={styles.meta}>
+        <Text style={[styles.meta, { color: colors.textMuted }]}>
           {rule.strictMode ? 'Strict lock' : 'Standard lock'} · {remaining} left
         </Text>
       </View>
 
       {!rule.strictMode && onUnlock ? (
         <Pressable
-          style={({ pressed }) => [styles.unlockButton, pressed && styles.buttonPressed]}
+          style={({ pressed }) => [
+            styles.unlockButton,
+            { backgroundColor: colors.surfaceAlt },
+            pressed && styles.buttonPressed,
+          ]}
           onPress={() => onUnlock(rule.targetId)}
           accessibilityRole="button"
           accessibilityLabel={`Unlock ${rule.appName}`}
         >
-          <Text style={styles.unlockText}>Unlock</Text>
+          <Text style={[styles.unlockText, { color: colors.text }]}>Unlock</Text>
         </Pressable>
       ) : (
-        <View style={styles.strictBadge}>
-          <Text style={styles.strictText}>Strict</Text>
+        <View style={[styles.strictBadge, { backgroundColor: colors.strictBadgeBg }]}>
+          <Text style={[styles.strictText, { color: colors.strictBadgeText }]}>Strict</Text>
         </View>
       )}
     </Animated.View>
