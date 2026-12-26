@@ -4,8 +4,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>FocuZ — App Release Notes V1.2</title>
-  <link rel="icon" type="image/png" href="images/focuz-launcher-icon.png" />
+  <title>Focus — App Release Notes V1.2</title>
+  <link rel="icon" type="image/png" href="images/focus-launcher-icon.png" />
   <style>
     :root {
       --bg: #f8f9fb;
@@ -972,8 +972,8 @@
 
   <div class="mobile-bar">
     <div class="mobile-bar-left">
-      <img src="images/focuz-launcher-icon.png" alt="FocuZ icon" />
-      <span>FocuZ Docs</span>
+      <img src="images/focus-launcher-icon.png" alt="Focus icon" />
+      <span>Focus Docs</span>
     </div>
     <button class="menu-btn" id="menuToggle" type="button">Menu</button>
   </div>
@@ -981,24 +981,22 @@
   <div class="layout">
     <aside class="sidebar" id="sidebar">
       <a class="brand" href="#overview">
-        <img src="images/focuz-launcher-icon.png" alt="FocuZ Logo" />
+        <img src="images/focus-launcher-icon.png" alt="Focus Logo" />
         <div>
-          <div class="brand-title">FocuZ</div>
+          <div class="brand-title">Focus</div>
           <div class="brand-sub">by Nipun · Release Notes V1.2</div>
         </div>
       </a>
 
-      
       <div class="nav-group">
         <div class="nav-group-title">Release Notes V1.2</div>
         <a class="nav-link active" href="#overview">Overview</a>
         <a class="nav-link" href="#release-notes-v12">What's New in V1.2</a>
         <a class="nav-link" href="#features">Key Features</a>
-        <a class="nav-link" href="#demo">Usage &amp; Demo</a>
-        <a class="nav-link" href="#screenshots">App Gallery</a>
+        <a class="nav-link" href="#demo">Usage &amp; Walkthrough</a>
+        <a class="nav-link" href="#screenshots">Complete Gallery</a>
         <a class="nav-link" href="#tips">Device &amp; OEM Tips</a>
       </div>
-
 
       <div class="nav-group">
         <div class="nav-group-title">Related</div>
@@ -1008,12 +1006,11 @@
       <div class="sidebar-footer">
         Platform: <strong>Android (primary)</strong><br />
         iOS: Deferred<br />
-        Package: <code>com.focuz</code>
+        Package: <code>com.nipun.focus</code>
       </div>
     </aside>
 
     <main class="content">
-      
       <!-- Hero -->
       <header class="hero" id="overview">
         <div class="hero-inner">
@@ -1022,27 +1019,27 @@
               <span class="dot"></span>
               Standalone Android Release · V1.2 (build 2)
             </div>
-            <h1>FocuZ <span style="font-weight:500;font-size:28px;color:#a1a1aa;">V1.2</span></h1>
+            <h1>Focus <span style="font-weight:500;font-size:28px;color:#a1a1aa;">V1.2</span></h1>
             <p>
               A lightweight, distraction-free daily app blocker for Android. Lock individual apps or
               entire Focus Groups for a chosen duration—or in Strict Mode with zero early unlocks—backed
-              by a full-screen lock shield and an ongoing notification timer.
+              by a full-screen padlock shield and an ongoing notification countdown.
             </p>
             <div class="hero-badges">
+              <span class="badge">New Focus Brand &amp; Padlock Icon</span>
               <span class="badge">Focus Groups (Max 5)</span>
               <span class="badge">Light &amp; Dark Mode</span>
-              <span class="badge">Strict Mode</span>
               <span class="badge">Ongoing Timer Notification</span>
               <span class="badge">Uninstall Protection</span>
               <span class="badge">Android 7+ (API 24+)</span>
             </div>
             <div class="hero-cta">
-              <a class="btn btn-white" href="#demo">View Usage Demo</a>
-              <a class="btn btn-ghost" href="#release-notes-v12">V1.2 Highlights</a>
+              <a class="btn btn-white" href="#demo">Explore Walkthrough</a>
+              <a class="btn btn-ghost" href="#screenshots">16 App Screenshots</a>
             </div>
           </div>
           <div class="hero-art">
-            <img src="images/focuz-lockup-dark-transparent.png" alt="FocuZ by Nipun Lockup" />
+            <img src="images/focus-lockup-dark-transparent.png" alt="Focus by Nipun Lockup" />
           </div>
         </div>
       </header>
@@ -1051,62 +1048,63 @@
 
         <!-- V1.2 Release Notes -->
         <section class="doc-section" id="release-notes-v12">
-          <div class="section-eyebrow">What's New · Dec 2026 · Version 1.2.0 (versionCode 2)</div>
-          <h2>FocuZ V1.2 Release Notes</h2>
+          <div class="section-eyebrow">What's New · Dec 27, 2026 · Version 1.2.0 (versionCode 2)</div>
+          <h2>Focus V1.2 Release Notes</h2>
           <p class="lead">
-            Everything included in FocuZ V1.2: a floating 4-tab curved bottom bar, Focus Groups,
-            Light &amp; Dark Mode, ongoing blocked-app notifications, optional Uninstall Protection,
-            guided onboarding, tappable permissions, and real installed app icons.
+            Focus V1.2 introduces a clean new identity with the minimalist padlock logo, a floating
+            4-tab curved bottom bar, reusable Focus Groups (up to 5), Light &amp; Dark Mode, ongoing
+            countdown notifications, opt-in Uninstall Protection, tappable permissions, and refreshed
+            Settings and More pages.
           </p>
 
           <div class="grid-2">
             <div class="card">
+              <h4><span class="chip chip-green">New</span> Renamed to Focus &amp; Padlock Logo Kit</h4>
+              <p>Unified brand name <strong>Focus</strong> across the launcher, splash screen, onboarding, headers, notification shade, and lock shield—paired with a crisp new dark/light padlock logo kit.</p>
+            </div>
+            <div class="card">
               <h4><span class="chip chip-green">New</span> 4-Tab Curved Floating Bottom Bar</h4>
-              <p>Smooth black navigation bar with a sliding orange active bubble (<code>#FF8A00</code>) switching across <strong>Home</strong>, <strong>Groups</strong>, <strong>More</strong>, and <strong>Settings</strong>. Slightly lifted in dark mode for clear contrast.</p>
+              <p>Smooth black navigation bar with a sliding orange active bubble (<code>#FF8A00</code>) across <strong>Home</strong>, <strong>Groups</strong>, <strong>More</strong>, and <strong>Settings</strong>. Slightly lifted in dark mode for clear contrast.</p>
             </div>
             <div class="card">
               <h4><span class="chip chip-green">New</span> Focus Groups (Up to 5)</h4>
-              <p>Create up to <strong>5</strong> named app bundles (such as <em>Study</em> or <em>Social</em>) and lock or extend every app in the group with one tap. Active groups highlight in orange with a live countdown.</p>
+              <p>Bundle apps into up to <strong>5</strong> named Focus Groups (e.g., <em>No UPI</em>, <em>Study Mode</em>) with app icon strips and lock or extend every app in the group with one tap.</p>
             </div>
             <div class="card">
               <h4><span class="chip chip-green">New</span> Light &amp; Dark Mode</h4>
-              <p>Switch themes anytime under <strong>Settings &rarr; Appearance</strong>. Updates every screen, logo lockup, card, and the floating bottom bar immediately and saves your choice.</p>
-            </div>
-            <div class="card">
-              <h4><span class="chip chip-green">New</span> Ongoing Notification Bar</h4>
-              <p>While any app is locked, an expandable notification lists each blocked app with its unlock time (and <em>Strict</em> label) plus a live countdown timer to the next unlock. Tapping it opens Home.</p>
-            </div>
-            <div class="card">
-              <h4><span class="chip chip-green">New</span> Uninstall Protection (Opt-In)</h4>
-              <p>Enable <strong>Settings &rarr; System Access &rarr; Uninstall Protection</strong> to use Android Device Admin for an extra step before uninstalling. Turning it off in-app is blocked while a strict lock is active, and you can always disable it in Android Device Admin settings.</p>
+              <p>Switch themes anytime under <strong>Settings &rarr; Appearance &rarr; Theme</strong>. Instantly updates every screen, padlock mark, card surface, and the bottom navigation bar.</p>
             </div>
             <div class="card">
               <h4><span class="chip chip-green">New</span> Guided First-Launch Onboarding</h4>
-              <p>First launch guides you through <strong>Android Permissions &rarr; Nick name &rarr; Home</strong>. Nick names are limited to 8 alphanumeric characters and can be edited later in Settings.</p>
+              <p>First launch walks cleanly through <strong>Android Permissions &rarr; Nick name &rarr; Home</strong>. Nick names are limited to 8 alphanumeric characters and can be edited later in Settings.</p>
             </div>
             <div class="card">
               <h4><span class="chip chip-green">Improved</span> Tappable Permission Cards</h4>
-              <p>On the Permissions screen, tap <strong>Usage Access</strong>, <strong>Display Over Other Apps</strong>, or <strong>Notifications</strong> directly to open that Android settings screen—no separate "Grant Next" button needed.</p>
+              <p>On <strong>Android Permissions</strong>, tap <strong>Usage Access</strong>, <strong>Display Over Other Apps</strong>, or <strong>Notifications</strong> directly to open its matching system settings—no extra button needed.</p>
             </div>
             <div class="card">
-              <h4><span class="chip chip-green">New</span> Typewriter Home Greeting &amp; Dynamic CTA</h4>
-              <p>Displays a looping typing/deleting <strong>Welcome &lt;Nick name&gt;</strong> greeting above the centered <strong>Start FocuZ</strong> button. Once your first lock is active, it swaps to a minimal top-right <strong>+</strong> icon.</p>
+              <h4><span class="chip chip-green">New</span> Ongoing Blocked Apps Notification</h4>
+              <p>While any app is locked, an expandable notification lists each blocked app, its unlock time, and a live countdown timer to the next unlock. Tapping it opens Home.</p>
             </div>
             <div class="card">
-              <h4><span class="chip chip-green">Improved</span> Highlighted Locks, Extend &amp; Auto-Refresh</h4>
-              <p>Active locks in <strong>Pick Apps</strong> highlight in light orange (<code>#FFF7ED</code> / <code>#FF8A00</code>) with live <code>Locked for - HH:MM:SS</code> timers, an <strong>Extend</strong> action, and automatic un-highlighting as soon as the timer ends.</p>
+              <h4><span class="chip chip-green">New</span> Opt-In Uninstall Protection</h4>
+              <p>Enable <strong>Settings &rarr; System Access &rarr; Uninstall Protection</strong> to use Android Device Admin for an extra step before uninstalling. Turning it off in-app is blocked while a strict lock runs.</p>
             </div>
             <div class="card">
-              <h4><span class="chip chip-green">Improved</span> Duration Sheet, Notch Safety &amp; Guards</h4>
-              <p>Taller docked duration sheet (<code>52%</code> height) with a drag handle, compact top-floating card when the numpad opens (kept clear of camera notches), and live typing guards (<code>max 24h / 60m</code>).</p>
+              <h4><span class="chip chip-green">Improved</span> Duration Sheets, Notch Safety &amp; Guards</h4>
+              <p>Taller docked sheets (<code>52%</code> height) with a drag handle, compact top-floating numpad mode kept clear of camera notches, live unlock clock preview, and typing guards (<code>max 24h / 60m</code>).</p>
             </div>
             <div class="card strict-card">
               <h4><span class="chip chip-red">Fix</span> Strict Mode Always OFF by Default</h4>
-              <p>The high-visibility bright red Strict Mode toggle (<code>#DC2626</code>) resets cleanly to OFF for every app and Focus Group so strict locks only apply when you intentionally turn it on.</p>
+              <p>The bright red <strong>Strict Mode</strong> pill toggle (<code>#DC2626</code>) resets cleanly to OFF for every app and Focus Group so strict locks only apply when you intentionally enable them.</p>
             </div>
             <div class="card">
-              <h4><span class="chip chip-green">New</span> More Tab, Updates Link &amp; Contact Developer</h4>
-              <p>Includes the <strong>More</strong> tab (quick actions &amp; upcoming roadmap), <strong>Check for Updates</strong> pointing to GitHub under <strong>Settings &rarr; About</strong>, and <strong>Contact Developer</strong> as the last row with LinkedIn, GitHub, and Instagram.</p>
+              <h4><span class="chip chip-green">New</span> More Tab &amp; Updated Roadmap</h4>
+              <p>Quick actions (<strong>Pick &amp; Lock Apps</strong>, <strong>Focus Groups</strong>, <strong>Check Permissions</strong>) plus a focused <strong>Coming Soon</strong> list: <em>Usage dashboard</em>, <em>Website blocking</em>, and <em>Quick Settings tile and widget</em>.</p>
+            </div>
+            <div class="card">
+              <h4><span class="chip chip-green">New</span> Updates Link &amp; Contact Developer</h4>
+              <p>Under <strong>Settings &rarr; About</strong>, tap <strong>Check for Updates</strong> to open the GitHub repo for the latest APK, or <strong>Contact Developer</strong> (last row) for LinkedIn, GitHub, and Instagram.</p>
             </div>
           </div>
         </section>
@@ -1116,13 +1114,13 @@
           <div class="section-eyebrow">Capabilities</div>
           <h2>Key Features</h2>
           <p class="lead">
-            FocuZ keeps everything fast, private, and local to your phone—no accounts, no cloud sync,
+            Focus keeps everything fast, private, and local to your phone—no accounts, no cloud sync,
             and no ads.
           </p>
 
           <div class="grid-3">
             <div class="card">
-              <h4><span class="icon-box">Z</span> Real App Discovery</h4>
+              <h4><span class="icon-box">&#128274;</span> Real App Discovery</h4>
               <p>Lists the apps installed on your phone with their real icons and instant search.</p>
             </div>
             <div class="card">
@@ -1130,8 +1128,8 @@
               <p>Quick presets (<code>15m</code>, <code>30m</code>, <code>1h</code>, <code>2h</code>, <code>All day</code>) or custom hours &amp; minutes—automatically capped at midnight (<code>23:59:59</code>).</p>
             </div>
             <div class="card">
-              <h4><span class="icon-box">&#9776;</span> Focus Groups</h4>
-              <p>Group favorite distracting apps together (up to 5 groups) and lock or extend them all in one tap.</p>
+              <h4><span class="icon-box">&#9776;</span> Focus Groups (Max 5)</h4>
+              <p>Group favorite distracting apps together and lock or extend them all in a single tap.</p>
             </div>
             <div class="card strict-card">
               <h4><span class="icon-box red">!</span> Strict Mode</h4>
@@ -1139,23 +1137,23 @@
             </div>
             <div class="card">
               <h4><span class="icon-box">&#9632;</span> Full-Screen Lock Shield</h4>
-              <p>Instant pure-black blocking screen with live countdown and a one-tap <strong>Go Home</strong> button.</p>
+              <p>Pure-black blocking screen with the white padlock mark, live countdown, and one-tap <strong>Go Home</strong>.</p>
             </div>
             <div class="card">
               <h4><span class="icon-box">&#128276;</span> Ongoing Timer Shade</h4>
-              <p>Always-visible notification listing blocked apps, unlock times, and countdown to the next unlock.</p>
+              <p>Expandable notification listing blocked apps, unlock times, and countdown to the next unlock.</p>
             </div>
             <div class="card">
-              <h4><span class="icon-box">&#128274;</span> Uninstall Protection</h4>
-              <p>Optional extra step before FocuZ can be uninstalled while a strict lock is active.</p>
+              <h4><span class="icon-box">&#128737;</span> Uninstall Protection</h4>
+              <p>Optional Device Admin guard that warns when disabling while a strict lock is running.</p>
             </div>
             <div class="card">
               <h4><span class="icon-box">&#9790;</span> Light &amp; Dark Themes</h4>
-              <p>Clean light mode and true dark mode with a lifted bottom navigation bar for crisp visibility.</p>
+              <p>Crisp light mode and dark mode with inverted padlock logos and a lifted bottom bar.</p>
             </div>
             <div class="card">
               <h4><span class="icon-box">&#8635;</span> Reboot Safe</h4>
-              <p>Active locks stay saved and resume automatically after restarting your phone or updating the app.</p>
+              <p>Active locks stay saved and resume automatically after restarting your phone or updating.</p>
             </div>
           </div>
         </section>
@@ -1165,139 +1163,206 @@
           <div class="section-eyebrow">Step-by-Step Walkthrough</div>
           <h2>Usage &amp; Descriptive Demo</h2>
           <p class="lead">
-            Follow this walkthrough to install FocuZ, set up permissions, lock apps or Focus Groups,
-            and manage active sessions.
+            Every screenshot below was captured directly from the live Focus V1.2 Android app.
           </p>
 
-          <!-- Step 1 -->
+          <!-- Step 1: Onboarding -->
           <div class="demo-step">
             <div>
-              <span class="step-badge">Step 1 · Install &amp; Onboarding</span>
-              <h3>Install the APK &amp; Open FocuZ</h3>
+              <span class="step-badge">Step 1 · Guided Onboarding</span>
+              <h3>Grant Permissions &amp; Pick Your Nick Name</h3>
               <p>
-                Download <code>FocuZ_V1.2.apk</code> from the GitHub repository (or transfer it via
-                USB / Quick Share). Tap to install, allow <em>Install unknown apps</em> if prompted,
-                and open <strong>FocuZ</strong>.
+                On first launch, Focus opens straight to <strong>Android Permissions (Step 1 of 2)</strong>,
+                then smoothly advances to the <strong>Welcome to Focus</strong> nick name prompt before
+                entering the main app.
               </p>
               <ul>
-                <li>Opens with the pure-black <strong>FocuZ by Nipun</strong> animated splash screen, then guides you straight to <strong>Android Permissions</strong> if required permissions aren't granted yet.</li>
-                <li>Next, enter your <strong>Nick name</strong> (up to 8 letters or numbers) to personalize your Home greeting.</li>
-                <li>The Android bottom navigation bar stays hidden while FocuZ is active—swipe up briefly anytime to reveal it.</li>
-              </ul>
-            </div>
-            <div class="demo-visual">
-              <div class="phone-frame">
-                <img src="images/screen-home-empty.jpeg" alt="FocuZ Home screen empty state" />
-              </div>
-              <div class="visual-caption">Home screen on Android with clean distraction-free layout</div>
-            </div>
-          </div>
-
-          <!-- Step 2 -->
-          <div class="demo-step reverse">
-            <div>
-              <span class="step-badge">Step 2 · Permissions</span>
-              <h3>Tap Each Permission Card to Enable It</h3>
-              <p>
-                On the <strong>Android Permissions</strong> screen, tap each card directly to open
-                its matching system setting:
-              </p>
-              <ul>
-                <li><strong>Usage Access:</strong> lets FocuZ detect when a blocked app opens.</li>
-                <li><strong>Display Over Other Apps:</strong> lets FocuZ display the full-screen lock shield.</li>
-                <li><strong>Notifications (optional):</strong> displays active blocked apps and countdowns in your notification shade.</li>
-                <li>Status badges refresh automatically as soon as you return to FocuZ.</li>
+                <li><strong>Tap each card directly:</strong> <em>Usage Access</em> detects blocked apps, <em>Display Over Other Apps</em> draws the lock shield, and <em>Notifications</em> (optional) displays live lock timers in the shade.</li>
+                <li><strong>Nick name:</strong> enter up to <strong>8 letters or numbers</strong> to personalize your Home greeting (editable anytime in Settings).</li>
               </ul>
               <div class="callout warn">
                 <strong>Android 13–15 Sideload Tip ("Restricted setting")</strong>
                 If Usage Access appears grayed out after installing the APK, open
-                <em>Settings &rarr; Apps &rarr; FocuZ &rarr; &#8942; (top right) &rarr; Allow restricted settings</em>,
+                <em>Settings &rarr; Apps &rarr; Focus &rarr; &#8942; (top right) &rarr; Allow restricted settings</em>,
                 then return and enable Usage Access.
               </div>
             </div>
             <div class="demo-visual">
-              <div class="phone-frame">
-                <img src="images/screen-permissions.jpeg" alt="FocuZ Android Permissions granted" />
+              <div class="dual-phones">
+                <div class="phone-frame">
+                  <img src="images/screen-permissions.jpeg" alt="Android Permissions Step 1 of 2" />
+                </div>
+                <div class="phone-frame">
+                  <img src="images/screen-name-onboarding.jpeg" alt="Welcome to Focus nick name prompt" />
+                </div>
               </div>
-              <div class="visual-caption">Android Permissions screen with Usage Access &amp; Overlay granted</div>
+              <div class="visual-caption">Tappable permission cards (left) and 8-character nick name setup (right)</div>
             </div>
           </div>
 
-          <!-- Step 3 -->
-          <div class="demo-step">
-            <div>
-              <span class="step-badge">Step 3 · Pick Apps</span>
-              <h3>Browse Real Installed Apps &amp; Search</h3>
-              <p>
-                Tap <strong>Start FocuZ</strong> (or the top-right <strong>+</strong> button once locks
-                are active) to open <strong>Pick Apps</strong> with every launchable app installed on
-                your phone.
-              </p>
-              <ul>
-                <li>Displays real app icons with smooth scrolling and instant search.</li>
-                <li>Already-locked apps highlight in light orange with a live <code>Locked for - HH:MM:SS</code> countdown and an <strong>Extend</strong> button.</li>
-                <li>When a timer reaches zero, its orange highlight clears automatically.</li>
-              </ul>
-            </div>
-            <div class="demo-visual">
-              <div class="phone-frame">
-                <img src="images/screen-pick-apps.jpeg" alt="FocuZ Pick Apps screenshot with real logos" />
-              </div>
-              <div class="visual-caption">Pick Apps screen with real app icons and instant search</div>
-            </div>
-          </div>
-
-          <!-- Step 4 -->
+          <!-- Step 2: Home Screen -->
           <div class="demo-step reverse">
             <div>
-              <span class="step-badge">Step 4 · Duration &amp; Strict Mode</span>
-              <h3>Choose Block Duration &amp; Strict Mode</h3>
+              <span class="step-badge">Step 2 · Home Screen</span>
+              <h3>Personalized Greeting &amp; Active Lock Controls</h3>
               <p>
-                Tap any app (or a Focus Group) to open the duration sheet with a live preview of the
-                unlock time.
+                When no locks are active, Home greets you with a looping typewriter animation
+                (<em>Welcome John Doe</em>) above the centered <strong>Start Focus</strong> button.
               </p>
               <ul>
-                <li><strong>Quick presets:</strong> <code>15m</code>, <code>30m</code>, <code>1h</code>, <code>2h</code>, and <code>All day</code> (capped at <code>23:59:59</code>).</li>
-                <li><strong>Custom duration:</strong> tap <code>hr</code> or <code>min</code>—the card glides smoothly to the top clear of both the numpad and camera notch. Typing guards prevent values above <code>24h</code> or <code>60m</code>.</li>
-                <li><strong>Strict Mode (red pill):</strong> always OFF by default; switch ON to prevent early unlocking until the timer ends.</li>
+                <li>Once your first app is locked, the centered button moves cleanly to a minimal top-right <strong>+</strong> icon.</li>
+                <li><strong>Standard locks</strong> display an <strong>Unlock</strong> button for ending early.</li>
+                <li><strong>Strict locks</strong> display a red <strong>Strict</strong> pill and stay locked until the timer hits zero.</li>
+                <li>The curved bottom bar glides smoothly across <strong>Home</strong>, <strong>Groups</strong>, <strong>More</strong>, and <strong>Settings</strong>.</li>
               </ul>
             </div>
             <div class="demo-visual">
               <div class="dual-phones">
                 <div class="phone-frame">
-                  <img src="images/screen-duration-docked.jpeg" alt="Block app duration sheet docked" />
+                  <img src="images/screen-home-empty.jpeg" alt="Focus Home empty state" />
                 </div>
                 <div class="phone-frame">
-                  <img src="images/screen-duration-custom.jpeg" alt="Block app custom 2h 30m with numpad" />
+                  <img src="images/screen-home-active.jpeg" alt="Focus Home active standard and strict locks" />
                 </div>
               </div>
-              <div class="visual-caption">Docked sheet (left) and custom 2h 30m above numpad (right)</div>
+              <div class="visual-caption">Empty Home with Start Focus (left) and active Standard + Strict locks (right)</div>
             </div>
           </div>
 
-          <!-- Step 5 -->
+          <!-- Step 3: Pick Apps & Duration Sheet -->
           <div class="demo-step">
             <div>
-              <span class="step-badge">Step 5 · Active Enforcement</span>
-              <h3>Full-Screen Lock Shield &amp; Notification Timer</h3>
+              <span class="step-badge">Step 3 · Pick Apps</span>
+              <h3>Browse Installed Apps &amp; Choose Duration</h3>
               <p>
-                Whenever a locked app is opened, FocuZ immediately places a pure-black full-screen
-                shield over it and keeps an expandable countdown notification in your shade.
+                Tap <strong>Start Focus</strong> or <strong>+</strong> to browse every launchable app
+                on your device with real icons and instant search.
               </p>
               <ul>
-                <li>Shows the <strong>FocuZ</strong> mark, blocked app name, live countdown, and mode status.</li>
-                <li>Tap <strong>Go Home</strong> (or press Back) to return straight to your home screen.</li>
-                <li>Expand the notification shade to view all active blocked apps, unlock times, and Strict labels at a glance.</li>
+                <li><strong>Quick presets:</strong> <code>15m</code>, <code>30m</code>, <code>1h</code>, <code>2h</code>, and <code>All day</code> (capped at <code>23:59:59</code>).</li>
+                <li><strong>Custom duration:</strong> tap <code>hr</code> or <code>min</code>—the sheet floats cleanly to the top above the numpad with live typing guards (<code>max 24h / 60m</code>) and live unlock preview (<em>until 01:37</em>).</li>
+                <li><strong>Strict Mode:</strong> bright red outlined pill toggle—always OFF by default for each new app.</li>
+              </ul>
+            </div>
+            <div class="demo-visual">
+              <div class="dual-phones">
+                <div class="phone-frame">
+                  <img src="images/screen-duration-docked.jpeg" alt="Block Amazon docked duration sheet" />
+                </div>
+                <div class="phone-frame">
+                  <img src="images/screen-duration-custom.jpeg" alt="Block Amazon custom 20m above numpad" />
+                </div>
+              </div>
+              <div class="visual-caption">Docked sheet with drag handle (left) and custom 20m floating above numpad (right)</div>
+            </div>
+          </div>
+
+          <!-- Step 4: Focus Groups Creation -->
+          <div class="demo-step reverse">
+            <div>
+              <span class="step-badge">Step 4 · Focus Groups</span>
+              <h3>Create Up to 5 Reusable App Bundles</h3>
+              <p>
+                Open the <strong>Groups</strong> tab to create named app bundles (such as
+                <em>No UPI</em> or <em>Study Mode</em>) and lock multiple apps with a single tap.
+              </p>
+              <ul>
+                <li>Name your group (max <strong>16 characters</strong>), search apps, and check the ones you want bundled together.</li>
+                <li>The Groups header tracks your count clearly (<code>2/5 focus groups</code>) and previews each group's app icons side by side.</li>
+                <li>Tap any group card to edit or delete it anytime.</li>
+              </ul>
+            </div>
+            <div class="demo-visual">
+              <div class="dual-phones">
+                <div class="phone-frame">
+                  <img src="images/screen-group-editor.jpeg" alt="New Group editor" />
+                </div>
+                <div class="phone-frame">
+                  <img src="images/screen-groups-list.jpeg" alt="Groups list showing 2 of 5 focus groups" />
+                </div>
+              </div>
+              <div class="visual-caption">New Group editor (left) and Groups list showing 2/5 focus groups (right)</div>
+            </div>
+          </div>
+
+          <!-- Step 5: Locking Focus Groups -->
+          <div class="demo-step">
+            <div>
+              <span class="step-badge">Step 5 · One-Tap Group Locking</span>
+              <h3>Lock or Extend Entire Groups</h3>
+              <p>
+                Tap <strong>Lock</strong> on any group to open its dedicated duration sheet—with
+                notch-safe floating clearance when entering a custom time on the numpad.
+              </p>
+              <ul>
+                <li>Displays the exact action count right on the button (<strong>Lock 3 apps</strong>).</li>
+                <li>Once all apps in a group are locked, the card highlights in light orange with a live <code>Locked for - MM:SS</code> countdown and switches its button to <strong>Extend</strong>.</li>
+              </ul>
+            </div>
+            <div class="demo-visual">
+              <div class="dual-phones">
+                <div class="phone-frame">
+                  <img src="images/screen-group-sheet-numpad.jpeg" alt="Block Study Mode custom 10m with notch clearance" />
+                </div>
+                <div class="phone-frame">
+                  <img src="images/screen-groups-locked.jpeg" alt="Locked Focus Groups highlighted in orange" />
+                </div>
+              </div>
+              <div class="visual-caption">Notch-safe numpad sheet (left) and orange-highlighted locked groups with Extend (right)</div>
+            </div>
+          </div>
+
+          <!-- Step 6: More & Settings -->
+          <div class="demo-step reverse">
+            <div>
+              <span class="step-badge">Step 6 · More &amp; Settings</span>
+              <h3>Themes, Uninstall Protection &amp; Updates</h3>
+              <p>
+                The <strong>More</strong> tab collects quick shortcuts and the upcoming roadmap,
+                while <strong>Settings</strong> puts appearance, permissions, safety, and updates in one place.
+              </p>
+              <ul>
+                <li><strong>Coming Soon:</strong> <em>Usage dashboard</em>, <em>Website blocking</em>, and <em>Quick Settings tile and widget</em>.</li>
+                <li><strong>Settings:</strong> switch <strong>Light / Dark</strong> theme, edit your <strong>Nick name</strong>, check <strong>Android Permissions</strong>, toggle opt-in <strong>Uninstall Protection</strong>, view defaults, open <strong>Check for Updates</strong> (GitHub), or tap <strong>Contact Developer</strong>.</li>
+              </ul>
+            </div>
+            <div class="demo-visual">
+              <div class="dual-phones">
+                <div class="phone-frame">
+                  <img src="images/screen-more.jpeg" alt="More tab with Quick Actions and Coming Soon" />
+                </div>
+                <div class="phone-frame">
+                  <img src="images/screen-settings-top.jpeg" alt="Settings screen with Theme and Uninstall Protection" />
+                </div>
+              </div>
+              <div class="visual-caption">More tab (left) and Settings with Theme, Permissions &amp; Uninstall Protection (right)</div>
+            </div>
+          </div>
+
+          <!-- Step 7: Lock Shield -->
+          <div class="demo-step">
+            <div>
+              <span class="step-badge">Step 7 · Active Enforcement</span>
+              <h3>Full-Screen Padlock Shield &amp; Shade Timer</h3>
+              <p>
+                Whenever a locked app is opened, Focus immediately covers it with a pure-black
+                blocking shield showing the new white padlock mark, blocked app name, live countdown,
+                and a one-tap <strong>Go Home</strong> button.
+              </p>
+              <ul>
+                <li>Expand your notification shade anytime to view every blocked app, its unlock time, and a live countdown to the next unlock.</li>
+                <li>Locks keep working even if the notification is swiped away on Android 14+, and the notification returns on the next rule change.</li>
               </ul>
             </div>
             <div class="demo-visual">
               <div class="phone-frame">
                 <div class="phone-screen-mock mock-shield">
-                  <svg width="52" height="52" viewBox="0 0 100 100" aria-label="FocuZ mark">
-                    <path fill="#FFFFFF"
-                      d="M0,0L0,22L56,22L0,78L0,95.76L95.76,0ZM100,100L100,78L44,78L100,22L100,4.24L4.24,100Z" />
+                  <svg width="52" height="52" viewBox="0 0 80 100" aria-label="Focus padlock mark">
+                    <path d="M20 47V25C20 13.954 28.954 5 40 5C51.046 5 60 13.954 60 25V47" stroke="#FFFFFF" stroke-width="10" fill="none" />
+                    <rect x="9" y="47" width="62" height="48" rx="11" ry="11" stroke="#FFFFFF" stroke-width="10" fill="none" />
+                    <rect x="35" y="60" width="10" height="22" rx="5" ry="5" fill="#FFFFFF" />
                   </svg>
-                  <div style="font-weight:700;font-size:14px;margin-top:10px;letter-spacing:0.08em;">FocuZ</div>
+                  <div style="font-weight:700;font-size:14px;margin-top:10px;letter-spacing:0.08em;">Focus</div>
                   <div class="mock-title">App Locked</div>
                   <div class="mock-app">ChatGPT</div>
                   <div class="mock-timer">00:01:42</div>
@@ -1305,103 +1370,122 @@
                   <div class="mock-btn">Go Home</div>
                 </div>
               </div>
-              <div class="visual-caption">Full-screen lock shield displayed when opening a blocked app</div>
-            </div>
-          </div>
-
-          <!-- Step 6 -->
-          <div class="demo-step reverse">
-            <div>
-              <span class="step-badge">Step 6 · Manage Locks</span>
-              <h3>Live Countdowns: Standard vs Strict Mode</h3>
-              <p>
-                Return to <strong>Home</strong> anytime to track every active lock with a ticking
-                countdown updated every second.
-              </p>
-              <ul>
-                <li><strong>Standard locks</strong> include an <strong>Unlock</strong> button so you can end them early whenever needed.</li>
-                <li><strong>Strict locks</strong> display a red <strong>Strict</strong> badge and keep the app locked until the timer hits zero.</li>
-                <li>Use the <strong>Groups</strong> tab to manage up to <strong>5</strong> reusable Focus Groups and lock them in one tap.</li>
-              </ul>
-            </div>
-            <div class="demo-visual">
-              <div class="dual-phones">
-                <div class="phone-frame">
-                  <img src="images/screen-home-standard.jpeg" alt="Home screen active standard lock" />
-                </div>
-                <div class="phone-frame">
-                  <img src="images/screen-home-strict.jpeg" alt="Home screen active strict lock" />
-                </div>
-              </div>
-              <div class="visual-caption">Standard lock with Unlock (left) vs Strict lock (right)</div>
+              <div class="visual-caption">Full-screen blocking shield with the new Focus padlock mark</div>
             </div>
           </div>
         </section>
 
-        <!-- Screenshot & Brand Gallery -->
+        <!-- Complete Gallery -->
         <section class="doc-section" id="screenshots">
           <div class="section-eyebrow">Visual Reference</div>
-          <h2>App Screenshot Gallery &amp; Brand Assets</h2>
+          <h2>Complete V1.2 Screenshot Gallery &amp; Brand Assets</h2>
           <div class="gallery-grid">
+            <div class="gallery-item">
+              <img src="images/screen-permissions.jpeg" alt="Android Permissions onboarding" />
+              <strong>Permissions</strong>
+              <span>Step 1 of 2 · tappable cards</span>
+            </div>
+            <div class="gallery-item">
+              <img src="images/screen-name-onboarding.jpeg" alt="Nick name onboarding" />
+              <strong>Nick Name</strong>
+              <span>Max 8 alphanumeric chars</span>
+            </div>
             <div class="gallery-item">
               <img src="images/screen-home-empty.jpeg" alt="Home screen empty" />
               <strong>Home (Empty)</strong>
-              <span>Hidden nav bar &amp; clean entry</span>
+              <span>Welcome greeting &amp; Start Focus</span>
             </div>
             <div class="gallery-item">
-              <img src="images/screen-permissions.jpeg" alt="Android permissions granted" />
-              <strong>Permissions</strong>
-              <span>Usage Access &amp; Overlay granted</span>
-            </div>
-            <div class="gallery-item">
-              <img src="images/screen-pick-apps.jpeg" alt="Pick Apps with logos" />
+              <img src="images/screen-pick-apps.jpeg" alt="Pick Apps with real icons" />
               <strong>Pick Apps</strong>
-              <span>Real app icons &amp; search</span>
+              <span>Real icons &amp; instant search</span>
             </div>
             <div class="gallery-item">
-              <img src="images/screen-duration-docked.jpeg" alt="Duration sheet docked" />
+              <img src="images/screen-duration-docked.jpeg" alt="Block Amazon docked" />
               <strong>Duration Sheet</strong>
-              <span>1-row presets &amp; red Strict pill</span>
+              <span>52% docked · red Strict pill</span>
             </div>
             <div class="gallery-item">
-              <img src="images/screen-duration-numpad.jpeg" alt="Duration sheet above numpad" />
-              <strong>Numpad Mode</strong>
-              <span>Floats cleanly above keyboard</span>
-            </div>
-            <div class="gallery-item">
-              <img src="images/screen-duration-custom.jpeg" alt="Custom 2h 30m duration" />
+              <img src="images/screen-duration-custom.jpeg" alt="Block Amazon custom 20m" />
               <strong>Custom Duration</strong>
-              <span>2h 30m live unlock preview</span>
+              <span>Floats cleanly above numpad</span>
             </div>
             <div class="gallery-item">
-              <img src="images/screen-home-standard.jpeg" alt="Standard active lock" />
-              <strong>Standard Lock</strong>
-              <span>Live timer with Unlock button</span>
+              <img src="images/screen-home-active.jpeg" alt="Home active locks" />
+              <strong>Home (Active)</strong>
+              <span>Standard Unlock &amp; Strict pill</span>
             </div>
             <div class="gallery-item">
-              <img src="images/screen-home-strict.jpeg" alt="Strict active lock" />
-              <strong>Strict Lock</strong>
-              <span>Locked until timer hits 00:00</span>
+              <img src="images/screen-groups-empty.jpeg" alt="Groups empty state" />
+              <strong>Groups (Empty)</strong>
+              <span>One-tap bundles · max 5</span>
+            </div>
+            <div class="gallery-item">
+              <img src="images/screen-group-editor.jpeg" alt="New Group editor" />
+              <strong>New Group</strong>
+              <span>Multi-select installed apps</span>
+            </div>
+            <div class="gallery-item">
+              <img src="images/screen-groups-list.jpeg" alt="Groups list" />
+              <strong>Groups List</strong>
+              <span>2/5 groups · icon strips</span>
+            </div>
+            <div class="gallery-item">
+              <img src="images/screen-group-sheet-docked.jpeg" alt="Block Study Mode docked" />
+              <strong>Group Sheet</strong>
+              <span>Lock 3 apps in one tap</span>
+            </div>
+            <div class="gallery-item">
+              <img src="images/screen-group-sheet-numpad.jpeg" alt="Block Study Mode numpad" />
+              <strong>Group Numpad</strong>
+              <span>Notch-safe custom duration</span>
+            </div>
+            <div class="gallery-item">
+              <img src="images/screen-groups-locked.jpeg" alt="Groups locked highlighted orange" />
+              <strong>Locked Groups</strong>
+              <span>Orange highlight &amp; Extend</span>
+            </div>
+            <div class="gallery-item">
+              <img src="images/screen-more.jpeg" alt="More tab" />
+              <strong>More Tab</strong>
+              <span>Quick actions &amp; Coming Soon</span>
+            </div>
+            <div class="gallery-item">
+              <img src="images/screen-settings-top.jpeg" alt="Settings top" />
+              <strong>Settings</strong>
+              <span>Theme, Nick name &amp; Admin</span>
+            </div>
+            <div class="gallery-item">
+              <img src="images/screen-settings-about.jpeg" alt="Settings About" />
+              <strong>About &amp; Updates</strong>
+              <span>GitHub updates &amp; Contact</span>
             </div>
           </div>
+
           <div class="gallery-grid brand-grid" style="margin-top:16px;">
             <div class="gallery-item" style="background:#000;color:#fff;">
-              <img src="images/focuz-app-icon-dark.png" alt="Dark app icon"
+              <img src="images/focus-app-icon-dark.png" alt="Focus dark app icon"
                 style="max-width:120px;border-color:#262626;" />
               <strong>App Icon (Dark)</strong>
-              <span style="color:#a1a1aa;">Launcher &amp; splash base</span>
-            </div>
-            <div class="gallery-item" style="background:#000;color:#fff;">
-              <img src="images/focuz-lockup-dark-transparent.png" alt="Dark transparent lockup"
-                style="max-width:120px;border-color:#262626;" />
-              <strong>Lockup (Dark)</strong>
-              <span style="color:#a1a1aa;">Splash &amp; dark theme header</span>
+              <span style="color:#a1a1aa;">Launcher &amp; adaptive icon</span>
             </div>
             <div class="gallery-item">
-              <img src="images/focuz-lockup-light-transparent.png" alt="Light transparent lockup"
+              <img src="images/focus-app-icon-light.png" alt="Focus light app icon"
+                style="max-width:120px;" />
+              <strong>App Icon (Light)</strong>
+              <span>Light surfaces &amp; accents</span>
+            </div>
+            <div class="gallery-item" style="background:#000;color:#fff;">
+              <img src="images/focus-lockup-dark-transparent.png" alt="Focus dark lockup"
+                style="max-width:120px;border-color:#262626;" />
+              <strong>Lockup (Dark)</strong>
+              <span style="color:#a1a1aa;">Splash &amp; loading screen</span>
+            </div>
+            <div class="gallery-item">
+              <img src="images/focus-lockup-light-transparent.png" alt="Focus light lockup"
                 style="max-width:120px;" />
               <strong>Lockup (Light)</strong>
-              <span>Light theme &amp; documentation</span>
+              <span>Docs &amp; light backgrounds</span>
             </div>
           </div>
         </section>
@@ -1417,15 +1501,15 @@
           <div class="grid-2">
             <div class="card">
               <h4>Allow Background Activity</h4>
-              <p>Go to <em>Settings &rarr; Apps &rarr; FocuZ &rarr; Battery usage</em> and enable <strong>Allow background activity</strong> (or <em>Unrestricted</em>) so locks keep working when the screen is off.</p>
+              <p>Go to <em>Settings &rarr; Apps &rarr; Focus &rarr; Battery usage</em> and enable <strong>Allow background activity</strong> (or <em>Unrestricted</em>) so locks keep working when the screen is off.</p>
             </div>
             <div class="card">
               <h4>Lock in Recents (Optional)</h4>
-              <p>On ColorOS/MIUI, open the Recents switcher and lock the FocuZ card to discourage the system from closing it during long focus sessions.</p>
+              <p>On ColorOS/MIUI, open the Recents switcher and lock the Focus card to discourage the system from closing it during long focus sessions.</p>
             </div>
             <div class="card">
               <h4>Uninstall Protection Note</h4>
-              <p>Device Admin adds friction before uninstalling—it does not make removal impossible. You can always deactivate FocuZ in Android's Device Admin settings and uninstall normally. Menu names vary by phone maker.</p>
+              <p>Device Admin adds friction before uninstalling—it does not make removal impossible. You can always deactivate Focus in Android's Device Admin settings and uninstall normally. Menu names vary by phone maker.</p>
             </div>
             <div class="card">
               <h4>Check for Updates</h4>
@@ -1436,10 +1520,9 @@
 
       </div>
 
-
       <div class="container">
         <footer class="doc-footer">
-          <div><strong>FocuZ</strong> by Nipun · App Release Notes V1.2</div>
+          <div><strong>Focus</strong> by Nipun · App Release Notes V1.2</div>
           <div>Android Focus &amp; Daily App Blocker · V1.2</div>
         </footer>
       </div>

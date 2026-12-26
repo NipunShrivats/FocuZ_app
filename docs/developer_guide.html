@@ -4,8 +4,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>FocuZ — Developer Guide</title>
-  <link rel="icon" type="image/png" href="images/focuz-launcher-icon.png" />
+  <title>Focus — Developer Guide</title>
+  <link rel="icon" type="image/png" href="images/focus-launcher-icon.png" />
   <style>
     :root {
       --bg: #f8f9fb;
@@ -972,8 +972,8 @@
 
   <div class="mobile-bar">
     <div class="mobile-bar-left">
-      <img src="images/focuz-launcher-icon.png" alt="FocuZ icon" />
-      <span>FocuZ Docs</span>
+      <img src="images/focus-launcher-icon.png" alt="Focus icon" />
+      <span>Focus Docs</span>
     </div>
     <button class="menu-btn" id="menuToggle" type="button">Menu</button>
   </div>
@@ -981,9 +981,9 @@
   <div class="layout">
     <aside class="sidebar" id="sidebar">
       <a class="brand" href="#overview">
-        <img src="images/focuz-launcher-icon.png" alt="FocuZ Logo" />
+        <img src="images/focus-launcher-icon.png" alt="Focus Logo" />
         <div>
-          <div class="brand-title">FocuZ</div>
+          <div class="brand-title">Focus</div>
           <div class="brand-sub">by Nipun · Developer Guide</div>
         </div>
       </a>
@@ -1010,7 +1010,7 @@
       <div class="sidebar-footer">
         Platform: <strong>Android (primary)</strong><br />
         iOS: Deferred<br />
-        Package: <code>com.focuz</code>
+        Package: <code>com.nipun.focus</code>
       </div>
     </aside>
 
@@ -1022,13 +1022,13 @@
           <div>
             <div class="hero-pill">
               <span class="dot"></span>
-              Engineering Reference · FocuZ V1.2
+              Engineering Reference · Focus V1.2
             </div>
             <h1>Developer <span style="font-weight:500;font-size:28px;color:#a1a1aa;">Guide</span></h1>
             <p>
               Architecture, native Kotlin bridge contracts, Android enforcement internals,
               Device Admin uninstall resistance, build commands, and troubleshooting notes for
-              maintaining and shipping FocuZ (<code>com.focuz</code>).
+              maintaining and shipping Focus (<code>com.nipun.focus</code>).
             </p>
             <div class="hero-badges">
               <span class="badge">React Native 0.88.2</span>
@@ -1044,7 +1044,7 @@
             </div>
           </div>
           <div class="hero-art">
-            <img src="images/focuz-lockup-dark-transparent.png" alt="FocuZ by Nipun Lockup" />
+            <img src="images/focus-lockup-dark-transparent.png" alt="Focus by Nipun Lockup" />
           </div>
         </div>
       </header>
@@ -1056,7 +1056,7 @@
           <div class="section-eyebrow">Environment</div>
           <h2>Technical Requirements &amp; Build Environment</h2>
           <p class="lead">
-            FocuZ relies on OS-level native Android APIs and C++ JSI modules (<code>react-native-mmkv</code>).
+            Focus relies on OS-level native Android APIs and C++ JSI modules (<code>react-native-mmkv</code>).
             <strong>Do not use Expo Go</strong> for functional testing—always use a Prebuild development
             build or standalone release APK.
           </p>
@@ -1089,7 +1089,7 @@
                 <tr>
                   <td>Gradle</td>
                   <td><code>9.4.1</code> (wrapper)</td>
-                  <td>Configured under <code>FocuZ/android/gradlew</code></td>
+                  <td>Configured under <code>Focus/android/gradlew</code></td>
                 </tr>
                 <tr>
                   <td>Android SDK</td>
@@ -1119,7 +1119,7 @@
         <!-- Dependencies -->
         <section class="doc-section" id="dependencies">
           <div class="section-eyebrow">Lean Stack</div>
-          <h2>Dependencies (<code>FocuZ/package.json</code>)</h2>
+          <h2>Dependencies (<code>Focus/package.json</code>)</h2>
           <div class="table-wrap">
             <table>
               <thead>
@@ -1168,7 +1168,7 @@
                 <tr>
                   <td><code>react-native-svg</code></td>
                   <td><code>15.16.0</code></td>
-                  <td>Crisp vector <code>FocuZLogo</code> and UI icons (no icon font pack)</td>
+                  <td>Crisp vector <code>FocusLogo</code> and UI icons (no icon font pack)</td>
                 </tr>
                 <tr>
                   <td><code>expo-status-bar</code></td>
@@ -1195,7 +1195,7 @@
           </p>
 
           <div class="arch-card">
-            <svg viewBox="0 0 920 230" width="100%" role="img" aria-label="FocuZ Android Architecture Diagram">
+            <svg viewBox="0 0 920 230" width="100%" role="img" aria-label="Focus Android Architecture Diagram">
               <defs>
                 <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6"
                   orient="auto-start-reverse">
@@ -1232,7 +1232,7 @@
 
               <rect x="705" y="135" width="205" height="65" rx="12" fill="#ffffff" stroke="#d1d5db" stroke-width="1.5" />
               <text x="807" y="162" text-anchor="middle" font-weight="700" font-size="12.5" fill="#000">Boot &amp; Admin Receivers</text>
-              <text x="807" y="180" text-anchor="middle" font-size="11" fill="#52525b">BootReceiver · FocuzAdmin</text>
+              <text x="807" y="180" text-anchor="middle" font-size="11" fill="#52525b">BootReceiver · FocusAdmin</text>
 
               <line x1="190" y1="65" x2="238" y2="65" stroke="#111827" stroke-width="1.6" marker-end="url(#arrow)" />
               <line x1="100" y1="105" x2="100" y2="133" stroke="#111827" stroke-width="1.4" marker-end="url(#arrow)" />
@@ -1249,16 +1249,16 @@
             <pre><code>FocusApp/
 ├── README.md                                # Latest version &amp; download table
 ├── apk/
-│   └── FocuZ_V1.2.apk                       # Standalone release APK (rebuild for newest native edits)
+│   └── Focus_V1.2.apk                       # Standalone release APK (rebuild for newest native edits)
 ├── docs/
 │   ├── app_release_notes_V1.2.html          # User-facing V1.2 release notes
 │   ├── developer_guide.html                 # This developer reference
 │   └── images/                              # Brand assets &amp; device screenshots
-└── FocuZ/
-    ├── app.json                             # Expo config, com.focuz, permissions, splash
+└── Focus/
+    ├── app.json                             # Expo config, com.nipun.focus, permissions, splash
     ├── metro.config.js                      # inlineRequires: true
     ├── index.ts                             # Entry pointing to ./src/App
-    ├── assets/branding/                     # Official FocuZ logo kit (SVG + PNG)
+    ├── assets/branding/                     # Official Focus logo kit (SVG + PNG)
     ├── src/
     │   ├── App.tsx                          # Splash -&gt; Permissions -&gt; NameOnboarding -&gt; Main
     │   ├── theme/ThemeContext.tsx           # Light/dark palette &amp; persisted mode
@@ -1268,7 +1268,7 @@
     │   ├── storage/
     │   │   └── lockStore.ts                 # MMKV v4, MAX_FOCUS_GROUPS = 5, Expo Go fallback
     │   ├── components/
-    │   │   ├── FocuZLogo.tsx                # Inline SVG split-Z mark
+    │   │   ├── FocusLogo.tsx                # Inline SVG split-Z mark
     │   │   ├── LoadingScreen.tsx            # Animated dark launch screen
     │   │   ├── LockCard.tsx                 # Animated lock row with live countdown
     │   │   ├── CurvedBottomBar.tsx          # 4-tab curved floating bar
@@ -1276,7 +1276,7 @@
     │   │   └── ContactDeveloperOverlay.tsx  # LinkedIn, GitHub, Instagram overlay
     │   └── screens/
     │       ├── MainTabsScreen.tsx           # 4-page synchronized horizontal pager
-    │       ├── HomeScreen.tsx               # Welcome greeting, Start FocuZ, active locks
+    │       ├── HomeScreen.tsx               # Welcome greeting, Start Focus, active locks
     │       ├── GroupsScreen.tsx             # Focus Groups list (max 5)
     │       ├── GroupEditorScreen.tsx        # Create/edit/delete group &amp; pick apps
     │       ├── MoreScreen.tsx               # Quick actions &amp; roadmap cards
@@ -1288,12 +1288,12 @@
         ├── local.properties                 # Local sdk.dir configuration
         ├── gradle.properties                # R8 minify, shrinkResources, Hermes, New Arch
         └── app/
-            ├── proguard-rules.pro           # Keep rules for com.focuz.* &amp; @ReactMethod
+            ├── proguard-rules.pro           # Keep rules for com.nipun.focus.* &amp; @ReactMethod
             └── src/main/
                 ├── AndroidManifest.xml      # Permissions, service, receivers, overlay
                 ├── res/xml/device_admin.xml # Empty &lt;uses-policies /&gt; Device Admin config
                 ├── res/                     # Adaptive icons, splash lockup, vector notif icon
-                └── java/com/focuz/
+                └── java/com/nipun/focus/
                     ├── MainActivity.kt      # Transient immersive navigation bar hiding
                     ├── MainApplication.kt   # Registers AppBlockerPackage()
                     ├── AppBlockerPackage.kt # BaseReactPackage (New Arch compatible)
@@ -1302,8 +1302,8 @@
                     ├── AppMonitorService.kt # Foreground service, InboxStyle notif, overlay
                     ├── BlockOverlayActivity.kt # Activity fallback overlay
                     ├── BootReceiver.kt      # Restarts monitoring after reboot/update
-                    ├── FocuzAdminReceiver.kt # DeviceAdminReceiver strict-lock warning
-                    └── FocuZMarkView.kt     # Native Path vector logo for overlay</code></pre>
+                    ├── FocusAdminReceiver.kt # DeviceAdminReceiver strict-lock warning
+                    └── FocusMarkView.kt     # Native Path vector logo for overlay</code></pre>
           </div>
         </section>
 
@@ -1393,7 +1393,7 @@ export interface AppBlockerBridgeSpec {
                 </tr>
                 <tr>
                   <td><code>isDeviceAdminEnabled()</code></td>
-                  <td>Checks <code>DevicePolicyManager.isAdminActive()</code> for <code>FocuzAdminReceiver</code>.</td>
+                  <td>Checks <code>DevicePolicyManager.isAdminActive()</code> for <code>FocusAdminReceiver</code>.</td>
                   <td><code>DEVICE_ADMIN_CHECK_ERROR</code></td>
                 </tr>
                 <tr>
@@ -1422,7 +1422,7 @@ export interface AppBlockerBridgeSpec {
               <thead>
                 <tr>
                   <th>Declaration</th>
-                  <th>Why FocuZ Needs It</th>
+                  <th>Why Focus Needs It</th>
                 </tr>
               </thead>
               <tbody>
@@ -1451,7 +1451,7 @@ export interface AppBlockerBridgeSpec {
                   <td>Shows the ongoing <code>InboxStyle</code> lock timer notification on Android 13+.</td>
                 </tr>
                 <tr>
-                  <td><code>BIND_DEVICE_ADMIN</code> (<code>.FocuzAdminReceiver</code>)</td>
+                  <td><code>BIND_DEVICE_ADMIN</code> (<code>.FocusAdminReceiver</code>)</td>
                   <td>Registers empty <code>@xml/device_admin</code> policy so Android requires deactivation before uninstalling. Avoids Accessibility APIs per Play policy.</td>
                 </tr>
               </tbody>
@@ -1493,13 +1493,13 @@ export interface AppBlockerBridgeSpec {
           <ul>
             <li><strong>Icon caching:</strong> <code>AppBlockerModule.kt</code> renders each drawable once into a <code>96&times;96</code> PNG under <code>cacheDir/app_icons/&lt;pkg&gt;.png</code> and returns lightweight <code>file://</code> URIs.</li>
             <li><strong>Focus Group limit:</strong> <code>MAX_FOCUS_GROUPS = 5</code> enforced in <code>lockStore.ts</code>, <code>MainTabsScreen.tsx</code>, <code>GroupsScreen.tsx</code>, and <code>GroupEditorScreen.tsx</code>.</li>
-            <li><strong>R8 / ProGuard:</strong> <code>android.enableMinifyInReleaseBuilds=true</code> and <code>shrinkResources=true</code> are enabled; <code>proguard-rules.pro</code> retains all <code>com.focuz.*</code> classes (including <code>FocuzAdminReceiver</code>) and <code>@ReactMethod</code> methods.</li>
+            <li><strong>R8 / ProGuard:</strong> <code>android.enableMinifyInReleaseBuilds=true</code> and <code>shrinkResources=true</code> are enabled; <code>proguard-rules.pro</code> retains all <code>com.nipun.focus.*</code> classes (including <code>FocusAdminReceiver</code>) and <code>@ReactMethod</code> methods.</li>
           </ul>
 
           <div class="callout strict">
             <strong>Important: Do NOT Run <code>npx expo prebuild --clean</code></strong>
             Native Kotlin classes, manifest registrations, <code>res/xml/device_admin.xml</code>,
-            adaptive icons, and splash assets live directly inside <code>FocuZ/android/</code>.
+            adaptive icons, and splash assets live directly inside <code>Focus/android/</code>.
             Running <code>--clean</code> will wipe them unless first migrated into an Expo Config Plugin.
           </div>
         </section>
@@ -1512,7 +1512,7 @@ export interface AppBlockerBridgeSpec {
           <h3>TypeScript Check</h3>
           <div class="code-wrap">
             <button class="copy-btn" type="button">Copy</button>
-            <pre><code>cd /home/nipunrawat/Work/Projects/FocusApp/FocuZ
+            <pre><code>cd /home/nipunrawat/Work/Projects/FocusApp/Focus
 npx tsc --noEmit</code></pre>
           </div>
 
@@ -1522,7 +1522,7 @@ npx tsc --noEmit</code></pre>
             <pre><code>export ANDROID_HOME=/home/nipunrawat/Android/Sdk
 export PATH="$PATH:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools"
 
-cd /home/nipunrawat/Work/Projects/FocusApp/FocuZ
+cd /home/nipunrawat/Work/Projects/FocusApp/Focus
 npx expo run:android
 
 # Faster single-ABI rebuild:
@@ -1536,19 +1536,19 @@ npx expo start --localhost --port 8081</code></pre>
           <h3>Standalone Release APK (Shareable to Other Phones)</h3>
           <div class="code-wrap">
             <button class="copy-btn" type="button">Copy</button>
-            <pre><code>cd /home/nipunrawat/Work/Projects/FocusApp/FocuZ/android
+            <pre><code>cd /home/nipunrawat/Work/Projects/FocusApp/Focus/android
 
 # Universal phone APK (arm64-v8a + armeabi-v7a):
 ./gradlew :app:assembleRelease -PreactNativeArchitectures=armeabi-v7a,arm64-v8a
 
 # Output location:
-# FocuZ/android/app/build/outputs/apk/release/app-release.apk</code></pre>
+# Focus/android/app/build/outputs/apk/release/app-release.apk</code></pre>
           </div>
 
           <h3>Play Store App Bundle (<code>.aab</code>)</h3>
           <div class="code-wrap">
             <button class="copy-btn" type="button">Copy</button>
-            <pre><code>cd /home/nipunrawat/Work/Projects/FocusApp/FocuZ/android
+            <pre><code>cd /home/nipunrawat/Work/Projects/FocusApp/Focus/android
 ./gradlew :app:bundleRelease</code></pre>
           </div>
           <p style="font-size:13.5px;color:var(--ink-muted);">
@@ -1560,9 +1560,9 @@ npx expo start --localhost --port 8081</code></pre>
           <h3>Live Native Debugging (Logcat)</h3>
           <div class="code-wrap">
             <button class="copy-btn" type="button">Copy</button>
-            <pre><code>adb logcat -s FocuZMonitor ReactNativeJS ReactHost AndroidRuntime
-adb shell appops get com.focuz | grep -E "SYSTEM_ALERT_WINDOW|GET_USAGE_STATS|ACCESS_RESTRICTED_SETTINGS"
-adb shell dumpsys device_policy | grep -A 3 "com.focuz"</code></pre>
+            <pre><code>adb logcat -s FocusMonitor ReactNativeJS ReactHost AndroidRuntime
+adb shell appops get com.nipun.focus | grep -E "SYSTEM_ALERT_WINDOW|GET_USAGE_STATS|ACCESS_RESTRICTED_SETTINGS"
+adb shell dumpsys device_policy | grep -A 3 "com.nipun.focus"</code></pre>
           </div>
         </section>
 
@@ -1584,12 +1584,12 @@ adb shell dumpsys device_policy | grep -A 3 "com.focuz"</code></pre>
                 <tr>
                   <td>Blocked app opens normally</td>
                   <td><span class="chip chip-yellow">Permissions / OEM</span> Missing Usage Access, Overlay, or OEM freezer killed service.</td>
-                  <td>Verify both required cards granted in <strong>Permissions</strong>, allow background activity in App Info, inspect <code>adb logcat -s FocuZMonitor</code>.</td>
+                  <td>Verify both required cards granted in <strong>Permissions</strong>, allow background activity in App Info, inspect <code>adb logcat -s FocusMonitor</code>.</td>
                 </tr>
                 <tr>
                   <td>Usage Access toggle grayed out</td>
                   <td><span class="chip chip-red">Android 13–15</span> <code>ACCESS_RESTRICTED_SETTINGS: deny</code> on sideloaded APKs.</td>
-                  <td><em>Settings &rarr; Apps &rarr; FocuZ &rarr; &#8942; &rarr; Allow restricted settings</em>.</td>
+                  <td><em>Settings &rarr; Apps &rarr; Focus &rarr; &#8942; &rarr; Allow restricted settings</em>.</td>
                 </tr>
                 <tr>
                   <td>Device Admin prompt closes instantly</td>
@@ -1603,7 +1603,7 @@ adb shell dumpsys device_policy | grep -A 3 "com.focuz"</code></pre>
                 </tr>
                 <tr>
                   <td>iOS Support</td>
-                  <td><span class="chip chip-yellow">Deferred</span> <code>FocuZ.entitlements</code> scaffolded.</td>
+                  <td><span class="chip chip-yellow">Deferred</span> <code>Focus.entitlements</code> scaffolded.</td>
                   <td>Requires macOS + Xcode 15+, Swift bridge, <code>DeviceActivityMonitor</code> &amp; <code>ShieldConfiguration</code> extensions.</td>
                 </tr>
               </tbody>
@@ -1616,7 +1616,7 @@ adb shell dumpsys device_policy | grep -A 3 "com.focuz"</code></pre>
 
       <div class="container">
         <footer class="doc-footer">
-          <div><strong>FocuZ</strong> by Nipun · Developer Guide</div>
+          <div><strong>Focus</strong> by Nipun · Developer Guide</div>
           <div>Android Focus &amp; Daily App Blocker · V1.2</div>
         </footer>
       </div>

@@ -1,4 +1,4 @@
-# FocuZ
+# Focus
 
 A lightweight, distraction-free daily app blocker for Android built with React Native (Expo SDK 58 Prebuild) and a native Kotlin enforcement engine.
 
@@ -10,7 +10,7 @@ A lightweight, distraction-free daily app blocker for Android built with React N
 | :--- | :--- |
 | **Version** | **V1.2 (`1.2.0`, `versionCode 2`)** |
 | **Release Date** | December 26, 2026 |
-| **Android APK** | [`apk/FocuZ_V1.2.apk`](apk/FocuZ_V1.2.apk) (41 MB, `arm64-v8a` + `armeabi-v7a`) |
+| **Android APK** | [`apk/Focus_V1.2.apk`](apk/Focus_V1.2.apk) (41 MB, `arm64-v8a` + `armeabi-v7a`) |
 | **Release Notes** | [`docs/app_release_notes_V1.2.html`](docs/app_release_notes_V1.2.html) |
 | **Developer Guide** | [`docs/developer_guide.html`](docs/developer_guide.html) |
 | **Platform** | Android 7.0+ (API 24–36/37) |
@@ -23,7 +23,7 @@ A lightweight, distraction-free daily app blocker for Android built with React N
 
 | Version | Date | Highlights | APK | Notes |
 | :--- | :--- | :--- | :--- | :--- |
-| **V1.2** (`1.2.0`) | Dec 26, 2026 | 4-tab curved floating bottom bar (`Home · Groups · More · Settings`), Focus Groups (max 5, one-tap bundle locking), guided onboarding (`Permissions → Nick name → Home`), tappable permission cards, typewriter greeting, orange locked-app highlights with `Extend`, Dark & Light mode, `InboxStyle` countdown notification bar, opt-in Device Admin Uninstall Protection, Contact Developer overlay | [`apk/FocuZ_V1.2.apk`](apk/FocuZ_V1.2.apk) | [`V1.2 Notes`](docs/app_release_notes_V1.2.html) |
+| **V1.2** (`1.2.0`) | Dec 26, 2026 | 4-tab curved floating bottom bar (`Home · Groups · More · Settings`), Focus Groups (max 5, one-tap bundle locking), guided onboarding (`Permissions → Nick name → Home`), tappable permission cards, typewriter greeting, orange locked-app highlights with `Extend`, Dark & Light mode, `InboxStyle` countdown notification bar, opt-in Device Admin Uninstall Protection, Contact Developer overlay | [`apk/Focus_V1.2.apk`](apk/Focus_V1.2.apk) | [`V1.2 Notes`](docs/app_release_notes_V1.2.html) |
 
 ---
 
@@ -41,22 +41,22 @@ A lightweight, distraction-free daily app blocker for Android built with React N
 
 ## How to Install on Android
 
-1. Download [`apk/FocuZ_V1.2.apk`](apk/FocuZ_V1.2.apk) on your phone.
+1. Download [`apk/Focus_V1.2.apk`](apk/Focus_V1.2.apk) on your phone.
 2. Tap the APK → allow **Install unknown apps** if prompted → tap **Install**.
-3. Open **FocuZ** and follow the first-time setup:
+3. Open **Focus** and follow the first-time setup:
    - Grant **Usage Access** and **Display Over Other Apps** (and allow **Notifications** on Android 13+).
-   - *(Android 13–15 sideload tip: if Usage Access is grayed out, go to **Settings → Apps → FocuZ → ⋮ → Allow restricted settings**, then try again.)*
+   - *(Android 13–15 sideload tip: if Usage Access is grayed out, go to **Settings → Apps → Focus → ⋮ → Allow restricted settings**, then try again.)*
    - Pick your **Nick name** (max 8 letters/numbers).
-4. *(OnePlus / Xiaomi / Oppo / Vivo tip)*: Allow **Background activity** for FocuZ in App Info so monitoring isn't paused by OEM battery management.
+4. *(OnePlus / Xiaomi / Oppo / Vivo tip)*: Allow **Background activity** for Focus in App Info so monitoring isn't paused by OEM battery management.
 
 ---
 
 ## Developer Setup
 
-> Do **not** use Expo Go for real app blocking — FocuZ relies on native Kotlin modules and `react-native-mmkv`.
+> Do **not** use Expo Go for real app blocking — Focus relies on native Kotlin modules and `react-native-mmkv`.
 
 ```bash
-cd FocuZ
+cd Focus
 npm install
 npx tsc --noEmit
 
@@ -68,7 +68,7 @@ cd android
 ./gradlew :app:assembleRelease -PreactNativeArchitectures=armeabi-v7a,arm64-v8a
 ```
 
-> **Note:** Do not run `npx expo prebuild --clean` unless native edits in `FocuZ/android/` are migrated into an Expo Config Plugin first.
+> **Note:** Do not run `npx expo prebuild --clean` unless native edits in `Focus/android/` are migrated into an Expo Config Plugin first.
 
 ---
 
