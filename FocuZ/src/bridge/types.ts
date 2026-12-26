@@ -1,0 +1,27 @@
+export interface AppInfo {
+  id: string;   // Package name on Android; opaque token key on iOS
+  name: string;
+}
+
+export interface LockRule {
+  targetId: string;       // Package name on Android; opaque token key on iOS
+  appName: string;
+  lockedAt: number;       // Unix timestamp (ms)
+  unlockAt: number;       // Unix timestamp (ms) - capped at 23:59:59 for daily locks
+  strictMode: boolean;
+}
+
+export interface PermissionStatus {
+  usageAccessGranted: boolean; // Android UsageStats / iOS FamilyControls auth
+  overlayGranted: boolean;     // Android Draw Over Apps (always true on iOS)
+}
+
+export interface AppBlockerBridgeSpec {
+  checkPermissions(): Promise<PermissionStatus>;
+  requestPermissions(): Promise<PermissionStatus>;
+  getInstalledApps(): Promise<AppInfo[]>;         // Android only
+  openNativeAppPicker(): Promise<string[]>;       // iOS FamilyActivityPicker
+  lockApp(targetId: string, durationMs: number, strictMode: boolean): Promise<void>;
+  unlockApp(targetId: string): Promise<void>;
+  getActiveLocks(): Promise<LockRule[]>;
+}

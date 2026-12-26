@@ -1,0 +1,106 @@
+import React from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+
+import type { LockRule } from '../bridge/types';
+
+interface LockCardProps {
+  rule: LockRule;
+  onUnlock?: (targetId: string) => void;
+}
+
+function formatRemaining(unlockAt: number): string {
+  const remainingMs = Math.max(0, unlockAt - Date.now());
+  const totalSeconds = Math.floor(remainingMs / 1000);
+  const hours = Math.floor(totalSeconds / 3600);
+  const minutes = Math.floor((totalSeconds % 3600) / 60);
+  const seconds = totalSeconds % 60;
+
+  const pad = (n: number) => String(n).padStart(2, '0');
+  if (hours > 0) {
+    return `${pad(hours)}:${pad(minutes)}:${pad(seconds)}`;
+  }
+  return `${pad(minutes)}:${pad(seconds)}`;
+}
+
+export function LockCard({ rule, onUnlock }: LockCardProps) {
+  const remaining = formatRemaining(rule.unlockAt);
+
+  return (
+    <View style={styles.card}>
+      <View style={styles.info}>
+        <Text style={styles.appName} numberOfLines={1}>
+          {rule.appName}
+        </Text>
+        <Text style={styles.meta}>
+          {rule.strictMode ? 'Strict lock' : 'Standard lock'} · {remaining} left
+        </Text>
+      </View>
+
+      {!rule.strictMode && onUnlock ? (
+        <Pressable
+          style={styles.unlockButton}
+          onPress={() => onUnlock(rule.targetId)}
+          accessibilityRole="button"
+          accessibilityLabel={`Unlock ${rule.appName}`}
+        >
+          <Text style={styles.unlockText}>Unlock</Text>
+        </Pressable>
+      ) : (
+        <View style={styles.strictBadge}>
+          <Text style={styles.strictText}>Strict</Text>
+        </View>
+      )}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  card: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    backgroundColor: '#FFFFFF',
+    borderRadius: 14,
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
+    marginBottom: 10,
+  },
+  info: {
+    flex: 1,
+    marginRight: 12,
+  },
+  appName: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#111827',
+  },
+  meta: {
+    fontSize: 13,
+    color: '#6B7280',
+    marginTop: 4,
+  },
+  unlockButton: {
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+    borderRadius: 8,
+    backgroundColor: '#F3F4F6',
+  },
+  unlockText: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: '#111827',
+  },
+  strictBadge: {
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 8,
+    backgroundColor: '#FEE2E2',
+  },
+  strictText: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: '#B91C1C',
+  },
+});
