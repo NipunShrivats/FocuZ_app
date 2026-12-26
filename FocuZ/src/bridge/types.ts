@@ -1,6 +1,7 @@
 export interface AppInfo {
-  id: string;   // Package name on Android; opaque token key on iOS
+  id: string;        // Package name on Android; opaque token key on iOS
   name: string;
+  iconUri?: string;  // Cached local file:// icon URI on Android
 }
 
 export interface LockRule {

@@ -1,16 +1,19 @@
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
+  Animated,
+  BackHandler,
+  Easing,
   FlatList,
+  Image,
   Keyboard,
-  Modal,
+  LayoutAnimation,
   Platform,
   Pressable,
   ScrollView,
   StyleSheet,
-  Switch,
   Text,
   TextInput,
   View,
@@ -40,12 +43,19 @@ type DurationPreset = {
 };
 
 const DURATION_PRESETS: DurationPreset[] = [
-  { id: '15m', label: '15 min', minutes: 15 },
-  { id: '30m', label: '30 min', minutes: 30 },
-  { id: '1h', label: '1 hour', minutes: 60 },
-  { id: '2h', label: '2 hours', minutes: 120 },
-  { id: 'eod', label: 'Rest of day', minutes: 'end_of_day' },
+  { id: '15m', label: '15m', minutes: 15 },
+  { id: '30m', label: '30m', minutes: 30 },
+  { id: '1h', label: '1h', minutes: 60 },
+  { id: '2h', label: '2h', minutes: 120 },
+  { id: 'eod', label: 'All day', minutes: 'end_of_day' },
 ];
+
+const KEYBOARD_LAYOUT_ANIM = {
+  duration: 240,
+  create: { type: LayoutAnimation.Types.easeInEaseOut, property: LayoutAnimation.Properties.opacity },
+  update: { type: LayoutAnimation.Types.easeInEaseOut },
+  delete: { type: LayoutAnimation.Types.easeInEaseOut, property: LayoutAnimation.Properties.opacity },
+};
 
 function getRemainingMsToday(now = Date.now()): number {
   const endOfDay = new Date(now);
@@ -79,19 +89,37 @@ export function AppPickerScreen({ navigation }: Props) {
   const [strictMode, setStrictMode] = useState(() => getStrictModeDefault());
 
   const [selectedApp, setSelectedApp] = useState<AppInfo | null>(null);
+  const [renderedApp, setRenderedApp] = useState<AppInfo | null>(null);
   const [selectedPresetId, setSelectedPresetId] = useState<string>('30m');
   const [customHours, setCustomHours] = useState('');
   const [customMinutes, setCustomMinutes] = useState('');
-  const [keyboardHeight, setKeyboardHeight] = useState(0);
+  const [keyboardVisible, setKeyboardVisible] = useState(false);
+
+  const backdropOpacity = useRef(new Animated.Value(0)).current;
+  const sheetTranslateY = useRef(new Animated.Value(56)).current;
+  const sheetScale = useRef(new Animated.Value(0.96)).current;
+  const thumbX = useRef(new Animated.Value(strictMode ? 18 : 0)).current;
+  const listFade = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    Animated.spring(thumbX, {
+      toValue: strictMode ? 18 : 0,
+      friction: 7,
+      tension: 90,
+      useNativeDriver: true,
+    }).start();
+  }, [strictMode, thumbX]);
 
   useEffect(() => {
     const showEvent = Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow';
     const hideEvent = Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide';
-    const showSub = Keyboard.addListener(showEvent, (event) => {
-      setKeyboardHeight(event.endCoordinates.height);
+    const showSub = Keyboard.addListener(showEvent, () => {
+      LayoutAnimation.configureNext(KEYBOARD_LAYOUT_ANIM);
+      setKeyboardVisible(true);
     });
     const hideSub = Keyboard.addListener(hideEvent, () => {
-      setKeyboardHeight(0);
+      LayoutAnimation.configureNext(KEYBOARD_LAYOUT_ANIM);
+      setKeyboardVisible(false);
     });
     return () => {
       showSub.remove();
@@ -100,8 +128,75 @@ export function AppPickerScreen({ navigation }: Props) {
   }, []);
 
   useEffect(() => {
+    if (selectedApp) {
+      setRenderedApp(selectedApp);
+      backdropOpacity.setValue(0);
+      sheetTranslateY.setValue(56);
+      sheetScale.setValue(0.96);
+      Animated.parallel([
+        Animated.timing(backdropOpacity, {
+          toValue: 1,
+          duration: 220,
+          easing: Easing.out(Easing.cubic),
+          useNativeDriver: true,
+        }),
+        Animated.timing(sheetTranslateY, {
+          toValue: 0,
+          duration: 260,
+          easing: Easing.out(Easing.cubic),
+          useNativeDriver: true,
+        }),
+        Animated.timing(sheetScale, {
+          toValue: 1,
+          duration: 240,
+          easing: Easing.out(Easing.cubic),
+          useNativeDriver: true,
+        }),
+      ]).start();
+    } else if (renderedApp) {
+      Animated.parallel([
+        Animated.timing(backdropOpacity, {
+          toValue: 0,
+          duration: 180,
+          easing: Easing.in(Easing.cubic),
+          useNativeDriver: true,
+        }),
+        Animated.timing(sheetTranslateY, {
+          toValue: 44,
+          duration: 190,
+          easing: Easing.in(Easing.cubic),
+          useNativeDriver: true,
+        }),
+        Animated.timing(sheetScale, {
+          toValue: 0.96,
+          duration: 180,
+          easing: Easing.in(Easing.cubic),
+          useNativeDriver: true,
+        }),
+      ]).start(({ finished }) => {
+        if (finished) {
+          setRenderedApp(null);
+        }
+      });
+    }
+  }, [backdropOpacity, renderedApp, selectedApp, sheetScale, sheetTranslateY]);
+
+  useEffect(() => {
+    if (!selectedApp) {
+      return;
+    }
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      Keyboard.dismiss();
+      setSelectedApp(null);
+      return true;
+    });
+    return () => sub.remove();
+  }, [selectedApp]);
+
+  useEffect(() => {
     if (Platform.OS !== 'android' || !isNativeBridgeAvailable) {
       setLoading(false);
+      listFade.setValue(1);
       return;
     }
     let mounted = true;
@@ -110,6 +205,12 @@ export function AppPickerScreen({ navigation }: Props) {
         const list = await AppBlockerBridge.getInstalledApps();
         if (mounted) {
           setApps(list);
+          Animated.timing(listFade, {
+            toValue: 1,
+            duration: 260,
+            easing: Easing.out(Easing.cubic),
+            useNativeDriver: true,
+          }).start();
         }
       } catch (error) {
         Alert.alert('Unable to load apps', String(error));
@@ -123,7 +224,7 @@ export function AppPickerScreen({ navigation }: Props) {
     return () => {
       mounted = false;
     };
-  }, []);
+  }, [listFade]);
 
   const filteredApps = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
@@ -256,7 +357,6 @@ export function AppPickerScreen({ navigation }: Props) {
   }, [openDurationPicker]);
 
   const previewUnlockAt = Date.now() + computedDurationMs;
-  const sheetBottomPadding = keyboardHeight > 0 ? 16 : Math.max(insets.bottom, 16) + 12;
 
   return (
     <View style={styles.container}>
@@ -299,54 +399,94 @@ export function AppPickerScreen({ navigation }: Props) {
           <Text style={styles.emptyText}>Loading installed apps...</Text>
         </View>
       ) : (
-        <FlatList
-          data={filteredApps}
-          keyExtractor={(item) => item.id}
-          keyboardShouldPersistTaps="handled"
-          contentContainerStyle={{ paddingBottom: Math.max(insets.bottom, 16) + 16 }}
-          renderItem={({ item }) => (
-            <Pressable style={styles.appRow} onPress={() => openDurationPicker(item)}>
-              <View style={styles.appTextContainer}>
-                <Text style={styles.appName} numberOfLines={1}>
-                  {item.name}
-                </Text>
-                <Text style={styles.appId} numberOfLines={1}>
-                  {item.id}
-                </Text>
-              </View>
-              <Text style={styles.lockAction}>Select</Text>
-            </Pressable>
-          )}
-          ListEmptyComponent={
-            <Text style={styles.emptyText}>
-              {searchQuery.trim()
-                ? 'No matching apps found.'
-                : 'No launchable apps returned from Android.'}
-            </Text>
-          }
-        />
+        <Animated.View style={[styles.listWrap, { opacity: listFade }]}>
+          <FlatList
+            data={filteredApps}
+            keyExtractor={(item) => item.id}
+            keyboardShouldPersistTaps="handled"
+            initialNumToRender={16}
+            windowSize={7}
+            removeClippedSubviews={Platform.OS === 'android'}
+            contentContainerStyle={{ paddingBottom: Math.max(insets.bottom, 16) + 16 }}
+            renderItem={({ item }) => (
+              <Pressable
+                style={({ pressed }) => [styles.appRow, pressed && styles.rowPressed]}
+                onPress={() => openDurationPicker(item)}
+              >
+                {item.iconUri ? (
+                  <Image
+                    source={{ uri: item.iconUri }}
+                    style={styles.appIcon}
+                    resizeMode="cover"
+                  />
+                ) : (
+                  <View style={styles.appIconFallback}>
+                    <Text style={styles.appIconLetter}>
+                      {item.name.charAt(0).toUpperCase()}
+                    </Text>
+                  </View>
+                )}
+                <View style={styles.appTextContainer}>
+                  <Text style={styles.appName} numberOfLines={1}>
+                    {item.name}
+                  </Text>
+                  <Text style={styles.appId} numberOfLines={1}>
+                    {item.id}
+                  </Text>
+                </View>
+                <Text style={styles.lockAction}>Select</Text>
+              </Pressable>
+            )}
+            ListEmptyComponent={
+              <Text style={styles.emptyText}>
+                {searchQuery.trim()
+                  ? 'No matching apps found.'
+                  : 'No launchable apps returned from Android.'}
+              </Text>
+            }
+          />
+        </Animated.View>
       )}
 
-      <Modal
-        visible={selectedApp !== null}
-        transparent
-        statusBarTranslucent
-        navigationBarTranslucent
-        animationType="slide"
-        onRequestClose={closeDurationPicker}
-      >
-        <View style={[styles.modalBackdrop, { paddingBottom: keyboardHeight }]}>
-          <Pressable style={styles.backdropDismissArea} onPress={closeDurationPicker} />
-          <View style={[styles.modalSheet, { paddingBottom: sheetBottomPadding }]}>
+      {renderedApp !== null ? (
+        <Animated.View
+          style={[
+            styles.overlayBackdrop,
+            keyboardVisible ? styles.overlayTopAligned : styles.overlayBottomAligned,
+            { opacity: backdropOpacity },
+          ]}
+          pointerEvents={selectedApp ? 'auto' : 'none'}
+        >
+          <Pressable style={styles.backdropTapArea} onPress={closeDurationPicker} />
+          <Animated.View
+            style={[
+              styles.sheet,
+              keyboardVisible
+                ? styles.sheetFloatingTop
+                : [styles.sheetDockedBottom, { paddingBottom: Math.max(insets.bottom, 14) + 10 }],
+              {
+                transform: [{ translateY: sheetTranslateY }, { scale: sheetScale }],
+              },
+            ]}
+          >
             <ScrollView
+              style={styles.sheetScroll}
               bounces={false}
               keyboardShouldPersistTaps="handled"
               showsVerticalScrollIndicator={false}
             >
               <View style={styles.modalHeaderRow}>
-                <FocuZLogo size={28} variant="dark" />
+                {renderedApp.iconUri ? (
+                  <Image
+                    source={{ uri: renderedApp.iconUri }}
+                    style={styles.modalAppIcon}
+                    resizeMode="cover"
+                  />
+                ) : (
+                  <FocuZLogo size={24} variant="dark" />
+                )}
                 <Text style={styles.modalTitle} numberOfLines={1}>
-                  Block {selectedApp?.name}
+                  Block {renderedApp.name}
                 </Text>
               </View>
               <Text style={styles.modalSubtitle}>How long do you want to block this app?</Text>
@@ -357,7 +497,11 @@ export function AppPickerScreen({ navigation }: Props) {
                   return (
                     <Pressable
                       key={preset.id}
-                      style={[styles.presetChip, active && styles.presetChipActive]}
+                      style={({ pressed }) => [
+                        styles.presetChip,
+                        active && styles.presetChipActive,
+                        pressed && styles.chipPressed,
+                      ]}
                       onPress={() => handleSelectPreset(preset.id)}
                     >
                       <Text style={[styles.presetText, active && styles.presetTextActive]}>
@@ -368,7 +512,7 @@ export function AppPickerScreen({ navigation }: Props) {
                 })}
               </View>
 
-              <Text style={styles.customLabel}>Or enter a custom duration</Text>
+              <Text style={styles.customLabel}>Custom duration</Text>
               <View style={styles.customRow}>
                 <View style={styles.customField}>
                   <TextInput
@@ -384,7 +528,7 @@ export function AppPickerScreen({ navigation }: Props) {
                     value={customHours}
                     onChangeText={(value) => handleCustomChange('hours', value)}
                   />
-                  <Text style={styles.customUnit}>hours</Text>
+                  <Text style={styles.customUnit}>hr</Text>
                 </View>
                 <View style={styles.customField}>
                   <TextInput
@@ -401,51 +545,76 @@ export function AppPickerScreen({ navigation }: Props) {
                     value={customMinutes}
                     onChangeText={(value) => handleCustomChange('minutes', value)}
                   />
-                  <Text style={styles.customUnit}>minutes</Text>
+                  <Text style={styles.customUnit}>min</Text>
                 </View>
               </View>
 
-              <View style={styles.strictRow}>
-                <View style={styles.strictTextContainer}>
-                  <Text style={styles.optionLabel}>Strict Mode</Text>
-                  <Text style={styles.optionHint}>Prevent early unlock until timer expires</Text>
+              <Pressable
+                style={({ pressed }) => [
+                  styles.strictRow,
+                  strictMode && styles.strictRowActive,
+                  pressed && styles.chipPressed,
+                ]}
+                onPress={() => handleToggleStrict(!strictMode)}
+                accessibilityRole="switch"
+                accessibilityState={{ checked: strictMode }}
+                accessibilityLabel="Strict Mode"
+              >
+                <Text style={styles.strictLabel} numberOfLines={1}>
+                  Strict Mode
+                  <Text style={styles.strictInlineHint}>
+                    {strictMode ? ' · No early unlock' : ' · Lock until timer ends'}
+                  </Text>
+                </Text>
+                <View style={[styles.toggleTrack, strictMode && styles.toggleTrackActive]}>
+                  <Animated.View
+                    style={[
+                      styles.toggleThumb,
+                      strictMode && styles.toggleThumbActive,
+                      { transform: [{ translateX: thumbX }] },
+                    ]}
+                  />
                 </View>
-                <Switch value={strictMode} onValueChange={handleToggleStrict} />
-              </View>
+              </Pressable>
 
               <Text style={styles.summaryText}>
                 {computedDurationMs > 0
-                  ? `Will stay blocked for ${formatDurationSummary(computedDurationMs)} (until ${formatUnlockClock(previewUnlockAt)})`
-                  : 'Select a preset or enter at least 1 minute.'}
+                  ? `Blocked for ${formatDurationSummary(computedDurationMs)} (until ${formatUnlockClock(previewUnlockAt)})`
+                  : 'Pick a preset or enter at least 1 minute.'}
               </Text>
-
-              <View style={styles.modalActions}>
-                <Pressable
-                  style={[styles.secondaryButton, styles.modalButton]}
-                  onPress={closeDurationPicker}
-                >
-                  <Text style={styles.secondaryButtonText}>Cancel</Text>
-                </Pressable>
-                <Pressable
-                  style={[
-                    styles.primaryButton,
-                    styles.modalButton,
-                    computedDurationMs <= 0 && styles.buttonDisabled,
-                  ]}
-                  onPress={() => void confirmLock()}
-                  disabled={computedDurationMs <= 0}
-                >
-                  <Text style={styles.primaryButtonText}>
-                    {computedDurationMs > 0
-                      ? `Lock ${formatDurationSummary(computedDurationMs)}`
-                      : 'Lock App'}
-                  </Text>
-                </Pressable>
-              </View>
             </ScrollView>
-          </View>
-        </View>
-      </Modal>
+
+            <View style={styles.modalActions}>
+              <Pressable
+                style={({ pressed }) => [
+                  styles.secondaryButton,
+                  styles.modalButton,
+                  pressed && styles.buttonPressed,
+                ]}
+                onPress={closeDurationPicker}
+              >
+                <Text style={styles.secondaryButtonText}>Cancel</Text>
+              </Pressable>
+              <Pressable
+                style={({ pressed }) => [
+                  styles.primaryButton,
+                  styles.modalButton,
+                  computedDurationMs <= 0 && styles.buttonDisabled,
+                  pressed && computedDurationMs > 0 && styles.buttonPressed,
+                ]}
+                onPress={() => void confirmLock()}
+                disabled={computedDurationMs <= 0}
+              >
+                <Text style={styles.primaryButtonText}>
+                  {computedDurationMs > 0
+                    ? `Lock ${formatDurationSummary(computedDurationMs)}`
+                    : 'Lock App'}
+                </Text>
+              </Pressable>
+            </View>
+          </Animated.View>
+        </Animated.View>
+      ) : null}
     </View>
   );
 }
@@ -456,6 +625,9 @@ const styles = StyleSheet.create({
     backgroundColor: '#F9FAFB',
     paddingHorizontal: 16,
     paddingTop: 12,
+  },
+  listWrap: {
+    flex: 1,
   },
   searchInput: {
     backgroundColor: '#FFFFFF',
@@ -506,10 +678,42 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     backgroundColor: '#FFFFFF',
     borderRadius: 12,
-    padding: 14,
+    paddingHorizontal: 12,
+    paddingVertical: 11,
     marginBottom: 8,
     borderWidth: 1,
     borderColor: '#E5E7EB',
+  },
+  appIcon: {
+    width: 40,
+    height: 40,
+    borderRadius: 10,
+    marginRight: 12,
+    backgroundColor: '#F3F4F6',
+  },
+  appIconFallback: {
+    width: 40,
+    height: 40,
+    borderRadius: 10,
+    marginRight: 12,
+    backgroundColor: '#111827',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  appIconLetter: {
+    color: '#FFFFFF',
+    fontSize: 16,
+    fontWeight: '700',
+  },
+  modalAppIcon: {
+    width: 28,
+    height: 28,
+    borderRadius: 7,
+    backgroundColor: '#F3F4F6',
+  },
+  rowPressed: {
+    transform: [{ scale: 0.985 }],
+    backgroundColor: '#F3F4F6',
   },
   appTextContainer: {
     flex: 1,
@@ -530,59 +734,88 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: '#111827',
   },
-  modalBackdrop: {
-    flex: 1,
+  overlayBackdrop: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
     backgroundColor: 'rgba(17, 24, 39, 0.5)',
+    zIndex: 20,
+  },
+  overlayBottomAligned: {
     justifyContent: 'flex-end',
   },
-  backdropDismissArea: {
-    flex: 1,
+  overlayTopAligned: {
+    justifyContent: 'flex-start',
+    paddingHorizontal: 12,
+    paddingTop: 10,
   },
-  modalSheet: {
+  backdropTapArea: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+  },
+  sheet: {
     backgroundColor: '#FFFFFF',
+    paddingHorizontal: 18,
+    paddingTop: 14,
+  },
+  sheetDockedBottom: {
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,
-    paddingHorizontal: 20,
-    paddingTop: 20,
-    maxHeight: '88%',
+    maxHeight: '85%',
+  },
+  sheetFloatingTop: {
+    borderRadius: 18,
+    paddingBottom: 14,
+    maxHeight: '94%',
+  },
+  sheetScroll: {
+    flexShrink: 1,
   },
   modalHeaderRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
+    gap: 8,
   },
   modalTitle: {
     flex: 1,
-    fontSize: 20,
+    fontSize: 18,
     fontWeight: '700',
     color: '#111827',
   },
   modalSubtitle: {
-    fontSize: 14,
+    fontSize: 13,
     color: '#6B7280',
-    marginTop: 4,
-    marginBottom: 14,
+    marginTop: 2,
+    marginBottom: 10,
   },
   presetGrid: {
     flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 8,
-    marginBottom: 16,
+    gap: 6,
+    marginBottom: 10,
   },
   presetChip: {
-    paddingHorizontal: 13,
-    paddingVertical: 9,
+    flex: 1,
+    paddingVertical: 8,
     borderRadius: 999,
     borderWidth: 1,
     borderColor: '#D1D5DB',
     backgroundColor: '#FFFFFF',
+    alignItems: 'center',
   },
   presetChipActive: {
     backgroundColor: '#111827',
     borderColor: '#111827',
   },
+  chipPressed: {
+    transform: [{ scale: 0.96 }],
+  },
   presetText: {
-    fontSize: 13,
+    fontSize: 12,
     fontWeight: '600',
     color: '#111827',
   },
@@ -590,30 +823,30 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
   },
   customLabel: {
-    fontSize: 13,
+    fontSize: 12,
     fontWeight: '600',
     color: '#374151',
-    marginBottom: 8,
+    marginBottom: 6,
   },
   customRow: {
     flexDirection: 'row',
     gap: 12,
-    marginBottom: 14,
+    marginBottom: 10,
   },
   customField: {
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: 6,
   },
   customInput: {
     flex: 1,
     borderWidth: 1,
     borderColor: '#D1D5DB',
     borderRadius: 10,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    fontSize: 16,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    fontSize: 15,
     color: '#111827',
     textAlign: 'center',
   },
@@ -628,54 +861,82 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: '#F9FAFB',
-    borderRadius: 12,
-    padding: 12,
-    marginBottom: 10,
+    backgroundColor: '#FEF2F2',
+    borderRadius: 10,
+    borderWidth: 1.5,
+    borderColor: '#FCA5A5',
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    marginBottom: 8,
   },
-  strictTextContainer: {
+  strictRowActive: {
+    backgroundColor: '#FEE2E2',
+    borderColor: '#DC2626',
+  },
+  strictLabel: {
     flex: 1,
-    marginRight: 12,
+    fontSize: 13,
+    fontWeight: '700',
+    color: '#DC2626',
+    marginRight: 8,
   },
-  optionLabel: {
-    fontSize: 15,
-    fontWeight: '600',
-    color: '#111827',
+  strictInlineHint: {
+    fontSize: 11,
+    fontWeight: '500',
+    color: '#991B1B',
   },
-  optionHint: {
-    fontSize: 12,
-    color: '#6B7280',
-    marginTop: 2,
+  toggleTrack: {
+    width: 40,
+    height: 22,
+    borderRadius: 999,
+    borderWidth: 1.5,
+    borderColor: '#DC2626',
+    backgroundColor: '#FFFFFF',
+    padding: 2,
+    justifyContent: 'center',
+  },
+  toggleTrackActive: {
+    backgroundColor: '#DC2626',
+  },
+  toggleThumb: {
+    width: 15,
+    height: 15,
+    borderRadius: 999,
+    backgroundColor: '#DC2626',
+  },
+  toggleThumbActive: {
+    backgroundColor: '#FFFFFF',
   },
   summaryText: {
-    fontSize: 13,
+    fontSize: 12,
     color: '#4B5563',
     textAlign: 'center',
-    marginBottom: 14,
+    marginBottom: 8,
   },
   modalActions: {
     flexDirection: 'row',
     gap: 10,
+    paddingTop: 2,
   },
   modalButton: {
     flex: 1,
   },
   primaryButton: {
     backgroundColor: '#111827',
-    borderRadius: 12,
-    paddingVertical: 14,
+    borderRadius: 10,
+    paddingVertical: 11,
     paddingHorizontal: 16,
     alignItems: 'center',
   },
   primaryButtonText: {
     color: '#FFFFFF',
-    fontSize: 15,
+    fontSize: 14,
     fontWeight: '600',
   },
   secondaryButton: {
     backgroundColor: '#FFFFFF',
-    borderRadius: 12,
-    paddingVertical: 14,
+    borderRadius: 10,
+    paddingVertical: 11,
     paddingHorizontal: 16,
     alignItems: 'center',
     borderWidth: 1,
@@ -683,8 +944,12 @@ const styles = StyleSheet.create({
   },
   secondaryButtonText: {
     color: '#111827',
-    fontSize: 15,
+    fontSize: 14,
     fontWeight: '600',
+  },
+  buttonPressed: {
+    transform: [{ scale: 0.97 }],
+    opacity: 0.9,
   },
   buttonDisabled: {
     opacity: 0.45,

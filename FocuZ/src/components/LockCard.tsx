@@ -1,5 +1,5 @@
-import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import React, { useEffect, useRef } from 'react';
+import { Animated, Easing, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import type { LockRule } from '../bridge/types';
 
@@ -24,9 +24,28 @@ function formatRemaining(unlockAt: number): string {
 
 export function LockCard({ rule, onUnlock }: LockCardProps) {
   const remaining = formatRemaining(rule.unlockAt);
+  const opacity = useRef(new Animated.Value(0)).current;
+  const translateY = useRef(new Animated.Value(12)).current;
+
+  useEffect(() => {
+    Animated.parallel([
+      Animated.timing(opacity, {
+        toValue: 1,
+        duration: 240,
+        easing: Easing.out(Easing.cubic),
+        useNativeDriver: true,
+      }),
+      Animated.timing(translateY, {
+        toValue: 0,
+        duration: 260,
+        easing: Easing.out(Easing.cubic),
+        useNativeDriver: true,
+      }),
+    ]).start();
+  }, [opacity, translateY]);
 
   return (
-    <View style={styles.card}>
+    <Animated.View style={[styles.card, { opacity, transform: [{ translateY }] }]}>
       <View style={styles.info}>
         <Text style={styles.appName} numberOfLines={1}>
           {rule.appName}
@@ -38,7 +57,7 @@ export function LockCard({ rule, onUnlock }: LockCardProps) {
 
       {!rule.strictMode && onUnlock ? (
         <Pressable
-          style={styles.unlockButton}
+          style={({ pressed }) => [styles.unlockButton, pressed && styles.buttonPressed]}
           onPress={() => onUnlock(rule.targetId)}
           accessibilityRole="button"
           accessibilityLabel={`Unlock ${rule.appName}`}
@@ -50,7 +69,7 @@ export function LockCard({ rule, onUnlock }: LockCardProps) {
           <Text style={styles.strictText}>Strict</Text>
         </View>
       )}
-    </View>
+    </Animated.View>
   );
 }
 
@@ -86,6 +105,10 @@ const styles = StyleSheet.create({
     paddingVertical: 7,
     borderRadius: 8,
     backgroundColor: '#F3F4F6',
+  },
+  buttonPressed: {
+    transform: [{ scale: 0.95 }],
+    opacity: 0.85,
   },
   unlockText: {
     fontSize: 13,

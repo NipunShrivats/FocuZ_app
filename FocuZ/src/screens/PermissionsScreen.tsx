@@ -1,5 +1,15 @@
-import React, { useCallback, useEffect, useState } from 'react';
-import { Alert, AppState, Pressable, StyleSheet, Text, View } from 'react-native';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  Alert,
+  Animated,
+  AppState,
+  Easing,
+  LayoutAnimation,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
@@ -16,8 +26,29 @@ export function PermissionsScreen() {
     overlayGranted: false,
   });
 
+  const fade = useRef(new Animated.Value(0)).current;
+  const slide = useRef(new Animated.Value(14)).current;
+
+  useEffect(() => {
+    Animated.parallel([
+      Animated.timing(fade, {
+        toValue: 1,
+        duration: 240,
+        easing: Easing.out(Easing.cubic),
+        useNativeDriver: true,
+      }),
+      Animated.timing(slide, {
+        toValue: 0,
+        duration: 260,
+        easing: Easing.out(Easing.cubic),
+        useNativeDriver: true,
+      }),
+    ]).start();
+  }, [fade, slide]);
+
   const refreshStatus = useCallback(async () => {
     const next = await AppBlockerBridge.checkPermissions();
+    LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
     setStatus(next);
   }, []);
 
@@ -33,6 +64,7 @@ export function PermissionsScreen() {
 
   const handleRequest = useCallback(async () => {
     if (!isNativeBridgeAvailable) {
+      LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
       setStatus((prev) => {
         if (!prev.usageAccessGranted) {
           return { ...prev, usageAccessGranted: true };
@@ -43,6 +75,7 @@ export function PermissionsScreen() {
     }
     try {
       const next = await AppBlockerBridge.requestPermissions();
+      LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
       setStatus(next);
     } catch (error) {
       Alert.alert('Permissions unavailable', String(error));
@@ -52,7 +85,16 @@ export function PermissionsScreen() {
   const allGranted = status.usageAccessGranted && status.overlayGranted;
 
   return (
-    <View style={[styles.container, { paddingBottom: Math.max(insets.bottom, 16) + 16 }]}>
+    <Animated.View
+      style={[
+        styles.container,
+        {
+          paddingBottom: Math.max(insets.bottom, 16) + 16,
+          opacity: fade,
+          transform: [{ translateY: slide }],
+        },
+      ]}
+    >
       <View style={styles.brandHeader}>
         <FocuZLogo size={40} variant="dark" />
         <Text style={styles.heading}>Android Permissions</Text>
@@ -76,9 +118,10 @@ export function PermissionsScreen() {
       </View>
 
       <Pressable
-        style={[
+        style={({ pressed }) => [
           styles.primaryButton,
           allGranted && styles.buttonMuted,
+          pressed && !allGranted && styles.buttonPressed,
         ]}
         onPress={() => void handleRequest()}
         disabled={allGranted}
@@ -91,7 +134,7 @@ export function PermissionsScreen() {
               : 'Simulate Grant Permission'}
         </Text>
       </Pressable>
-    </View>
+    </Animated.View>
   );
 }
 
@@ -162,6 +205,10 @@ const styles = StyleSheet.create({
   },
   buttonMuted: {
     opacity: 0.65,
+  },
+  buttonPressed: {
+    transform: [{ scale: 0.97 }],
+    opacity: 0.9,
   },
   primaryButtonText: {
     color: '#FFFFFF',

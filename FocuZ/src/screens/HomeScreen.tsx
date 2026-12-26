@@ -1,6 +1,6 @@
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import React, { useCallback, useEffect, useState } from 'react';
-import { Alert, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Alert, FlatList, LayoutAnimation, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
@@ -22,12 +22,14 @@ export function HomeScreen({ navigation }: Props) {
 
   const refreshLocks = useCallback(async () => {
     if (!isNativeBridgeAvailable) {
+      LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
       setLocks(getStoredLocks().filter((lock) => lock.unlockAt > Date.now()));
       return;
     }
     try {
       const active = await AppBlockerBridge.getActiveLocks();
       setStoredLocks(active);
+      LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
       setLocks(active);
     } catch {
       setLocks(getStoredLocks());
@@ -53,6 +55,7 @@ export function HomeScreen({ navigation }: Props) {
       if (isNativeBridgeAvailable) {
         await AppBlockerBridge.unlockApp(targetId);
       }
+      LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
       setLocks(removeStoredLock(targetId));
     } catch (error) {
       Alert.alert('Cannot unlock', String(error));
@@ -103,13 +106,13 @@ export function HomeScreen({ navigation }: Props) {
 
       <View style={styles.actions}>
         <Pressable
-          style={styles.primaryButton}
+          style={({ pressed }) => [styles.primaryButton, pressed && styles.buttonPressed]}
           onPress={() => navigation.navigate('AppPicker')}
         >
           <Text style={styles.primaryButtonText}>Quick Lock</Text>
         </Pressable>
         <Pressable
-          style={styles.secondaryButton}
+          style={({ pressed }) => [styles.secondaryButton, pressed && styles.buttonPressed]}
           onPress={() => navigation.navigate('Permissions')}
         >
           <Text style={styles.secondaryButtonText}>Permissions</Text>
@@ -200,5 +203,9 @@ const styles = StyleSheet.create({
     color: '#111827',
     fontSize: 15,
     fontWeight: '600',
+  },
+  buttonPressed: {
+    transform: [{ scale: 0.97 }],
+    opacity: 0.9,
   },
 });
