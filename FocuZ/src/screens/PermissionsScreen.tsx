@@ -19,8 +19,13 @@ import {
 } from '../bridge/AppBlockerBridge';
 import { FocuZLogo } from '../components/FocuZLogo';
 
-export function PermissionsScreen() {
+interface PermissionsScreenProps {
+  onContinue?: () => void;
+}
+
+export function PermissionsScreen({ onContinue }: PermissionsScreenProps = {}) {
   const insets = useSafeAreaInsets();
+  const isOnboarding = Boolean(onContinue);
   const [status, setStatus] = useState<PermissionStatus>({
     usageAccessGranted: false,
     overlayGranted: false,
@@ -28,6 +33,7 @@ export function PermissionsScreen() {
 
   const fade = useRef(new Animated.Value(0)).current;
   const slide = useRef(new Animated.Value(14)).current;
+  const autoAdvancedRef = useRef(false);
 
   useEffect(() => {
     Animated.parallel([
@@ -62,6 +68,16 @@ export function PermissionsScreen() {
     return () => sub.remove();
   }, [refreshStatus]);
 
+  const allGranted = status.usageAccessGranted && status.overlayGranted;
+
+  useEffect(() => {
+    if (isOnboarding && allGranted && onContinue && !autoAdvancedRef.current) {
+      autoAdvancedRef.current = true;
+      const timer = setTimeout(onContinue, 550);
+      return () => clearTimeout(timer);
+    }
+  }, [allGranted, isOnboarding, onContinue]);
+
   const handleRequest = useCallback(async () => {
     if (!isNativeBridgeAvailable) {
       LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
@@ -82,13 +98,12 @@ export function PermissionsScreen() {
     }
   }, []);
 
-  const allGranted = status.usageAccessGranted && status.overlayGranted;
-
   return (
     <Animated.View
       style={[
         styles.container,
         {
+          paddingTop: isOnboarding ? insets.top + 32 : 16,
           paddingBottom: Math.max(insets.bottom, 16) + 16,
           opacity: fade,
           transform: [{ translateY: slide }],
@@ -97,7 +112,12 @@ export function PermissionsScreen() {
     >
       <View style={styles.brandHeader}>
         <FocuZLogo size={40} variant="dark" />
-        <Text style={styles.heading}>Android Permissions</Text>
+        <View style={styles.headerTextWrap}>
+          <Text style={styles.heading}>Android Permissions</Text>
+          {isOnboarding ? (
+            <Text style={styles.stepLabel}>Step 1 of 2 · Required to block apps</Text>
+          ) : null}
+        </View>
       </View>
       <Text style={styles.description}>
         FocuZ needs Usage Access and Display Over Other Apps to detect and lock selected apps.
@@ -117,23 +137,32 @@ export function PermissionsScreen() {
         </Text>
       </View>
 
-      <Pressable
-        style={({ pressed }) => [
-          styles.primaryButton,
-          allGranted && styles.buttonMuted,
-          pressed && !allGranted && styles.buttonPressed,
-        ]}
-        onPress={() => void handleRequest()}
-        disabled={allGranted}
-      >
-        <Text style={styles.primaryButtonText}>
-          {allGranted
-            ? 'All Permissions Granted'
-            : isNativeBridgeAvailable
-              ? 'Grant Next Permission'
-              : 'Simulate Grant Permission'}
-        </Text>
-      </Pressable>
+      {isOnboarding && allGranted && onContinue ? (
+        <Pressable
+          style={({ pressed }) => [styles.primaryButton, pressed && styles.buttonPressed]}
+          onPress={onContinue}
+        >
+          <Text style={styles.primaryButtonText}>Continue</Text>
+        </Pressable>
+      ) : (
+        <Pressable
+          style={({ pressed }) => [
+            styles.primaryButton,
+            allGranted && styles.buttonMuted,
+            pressed && !allGranted && styles.buttonPressed,
+          ]}
+          onPress={() => void handleRequest()}
+          disabled={allGranted}
+        >
+          <Text style={styles.primaryButtonText}>
+            {allGranted
+              ? 'All Permissions Granted'
+              : isNativeBridgeAvailable
+                ? 'Grant Next Permission'
+                : 'Simulate Grant Permission'}
+          </Text>
+        </Pressable>
+      )}
     </Animated.View>
   );
 }
@@ -142,7 +171,7 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#F9FAFB',
-    padding: 16,
+    paddingHorizontal: 16,
   },
   brandHeader: {
     flexDirection: 'row',
@@ -150,10 +179,19 @@ const styles = StyleSheet.create({
     gap: 12,
     marginBottom: 4,
   },
+  headerTextWrap: {
+    flex: 1,
+  },
   heading: {
     fontSize: 22,
     fontWeight: '700',
     color: '#111827',
+  },
+  stepLabel: {
+    fontSize: 12.5,
+    fontWeight: '600',
+    color: '#FF8A00',
+    marginTop: 2,
   },
   description: {
     fontSize: 14,
@@ -197,7 +235,7 @@ const styles = StyleSheet.create({
     color: '#92400E',
   },
   primaryButton: {
-    backgroundColor: '#111827',
+    backgroundColor: '#000000',
     borderRadius: 12,
     paddingVertical: 14,
     alignItems: 'center',

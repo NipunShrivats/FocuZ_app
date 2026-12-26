@@ -1,0 +1,2061 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FocuZ — Release Notes V1.2 &amp; Official Documentation</title>
+  <link rel="icon" type="image/png" href="images/focuz-launcher-icon.png" />
+  <style>
+    :root {
+      --bg: #f8f9fb;
+      --surface: #ffffff;
+      --surface-alt: #f3f4f6;
+      --ink: #0a0a0a;
+      --ink-muted: #52525b;
+      --border: #e5e7eb;
+      --accent: #000000;
+      --accent-soft: #111827;
+      --strict: #dc2626;
+      --strict-bg: #fef2f2;
+      --strict-border: #fca5a5;
+      --ok-bg: #dcfce7;
+      --ok-ink: #166534;
+      --warn-bg: #fef3c7;
+      --warn-ink: #92400e;
+      --code-bg: #0b0d12;
+      --code-ink: #f3f4f6;
+      --radius: 14px;
+      --shadow: 0 8px 28px rgba(0, 0, 0, 0.06);
+      --sidebar-w: 270px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Layout */
+    .layout {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    aside.sidebar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: var(--sidebar-w);
+      height: 100vh;
+      overflow-y: auto;
+      background: #000000;
+      color: #ffffff;
+      padding: 24px 18px;
+      display: flex;
+      flex-direction: column;
+      z-index: 40;
+      border-right: 1px solid #1f2937;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 18px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid #262626;
+      text-decoration: none;
+      color: #ffffff;
+    }
+
+    .brand img {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      border: 1px solid #2e2e2e;
+    }
+
+    .brand-title {
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: #a1a1aa;
+      margin-top: 2px;
+    }
+
+    .nav-group {
+      margin-bottom: 18px;
+    }
+
+    .nav-group-title {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #71717a;
+      padding: 0 10px;
+      margin-bottom: 6px;
+    }
+
+    .nav-link {
+      display: block;
+      padding: 7px 10px;
+      border-radius: 8px;
+      color: #d4d4d8;
+      text-decoration: none;
+      font-size: 13.5px;
+      font-weight: 500;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .nav-link:hover {
+      background: #18181b;
+      color: #ffffff;
+    }
+
+    .nav-link.active {
+      background: #ffffff;
+      color: #000000;
+      font-weight: 700;
+    }
+
+    .sidebar-footer {
+      margin-top: auto;
+      padding-top: 16px;
+      border-top: 1px solid #262626;
+      font-size: 11.5px;
+      color: #71717a;
+      line-height: 1.5;
+    }
+
+    main.content {
+      margin-left: var(--sidebar-w);
+      flex: 1;
+      min-width: 0;
+    }
+
+    /* Mobile topbar */
+    .mobile-bar {
+      display: none;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: #000000;
+      color: #ffffff;
+      padding: 12px 16px;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #262626;
+    }
+
+    .mobile-bar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 17px;
+    }
+
+    .mobile-bar img {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+    }
+
+    .menu-btn {
+      background: #18181b;
+      color: #ffffff;
+      border: 1px solid #3f3f46;
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Hero */
+    .hero {
+      background: radial-gradient(circle at 80% 20%, #1c1f26 0%, #000000 60%);
+      color: #ffffff;
+      padding: 64px 48px 56px;
+      border-bottom: 1px solid #18181b;
+    }
+
+    .hero-inner {
+      max-width: 1020px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1.3fr 0.7fr;
+      gap: 40px;
+      align-items: center;
+    }
+
+    .hero-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      margin-bottom: 18px;
+    }
+
+    .hero-pill .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: #22c55e;
+    }
+
+    .hero h1 {
+      margin: 0;
+      font-size: 46px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.08;
+    }
+
+    .hero p {
+      margin: 16px 0 24px;
+      color: #d4d4d8;
+      font-size: 17px;
+      max-width: 580px;
+    }
+
+    .hero-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 26px;
+    }
+
+    .badge {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #f4f4f5;
+    }
+
+    .hero-cta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 18px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      text-decoration: none;
+      transition: transform 0.12s ease, opacity 0.12s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      opacity: 0.94;
+    }
+
+    .btn-white {
+      background: #ffffff;
+      color: #000000;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+    }
+
+    .hero-art {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .hero-art img {
+      width: 240px;
+      max-width: 100%;
+      filter: drop-shadow(0 24px 40px rgba(0, 0, 0, 0.6));
+    }
+
+    /* Sections */
+    .container {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 0 48px 80px;
+    }
+
+    section.doc-section {
+      padding-top: 52px;
+      scroll-margin-top: 24px;
+    }
+
+    .section-eyebrow {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--ink-muted);
+      margin-bottom: 6px;
+    }
+
+    h2 {
+      margin: 0 0 12px;
+      font-size: 30px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.18;
+    }
+
+    h3 {
+      margin: 28px 0 10px;
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+    }
+
+    p {
+      margin: 0 0 14px;
+      color: #27272a;
+    }
+
+    .lead {
+      font-size: 16px;
+      color: var(--ink-muted);
+      margin-bottom: 24px;
+      max-width: 760px;
+    }
+
+    /* Cards & Grids */
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+    }
+
+    .card h4 {
+      margin: 0 0 6px;
+      font-size: 15.5px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card p {
+      margin: 0;
+      font-size: 13.8px;
+      color: var(--ink-muted);
+      line-height: 1.55;
+    }
+
+    .card.strict-card {
+      background: var(--strict-bg);
+      border-color: var(--strict-border);
+    }
+
+    .card.strict-card h4 {
+      color: var(--strict);
+    }
+
+    .icon-box {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: #000000;
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .icon-box.red {
+      background: var(--strict);
+    }
+
+    /* Callouts */
+    .callout {
+      border-radius: 12px;
+      padding: 15px 18px;
+      margin: 18px 0;
+      font-size: 14px;
+      border: 1px solid transparent;
+    }
+
+    .callout strong {
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .callout.warn {
+      background: var(--warn-bg);
+      color: var(--warn-ink);
+      border-color: #fcd34d;
+    }
+
+    .callout.strict {
+      background: var(--strict-bg);
+      color: #991b1b;
+      border-color: var(--strict-border);
+    }
+
+    .callout.info {
+      background: #eff6ff;
+      color: #1e3a8a;
+      border-color: #bfdbfe;
+    }
+
+    .callout.ok {
+      background: var(--ok-bg);
+      color: var(--ok-ink);
+      border-color: #86efac;
+    }
+
+    /* Demo Steps & Phone Frames */
+    .demo-step {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 28px;
+      margin-bottom: 24px;
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 28px;
+      align-items: center;
+      box-shadow: var(--shadow);
+    }
+
+    .demo-step.reverse {
+      grid-template-columns: 0.75fr 1.25fr;
+    }
+
+    .demo-step.reverse .demo-visual {
+      order: -1;
+    }
+
+    .step-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #000000;
+      color: #ffffff;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    .demo-step h3 {
+      margin: 0 0 10px;
+      font-size: 22px;
+    }
+
+    .demo-step ul {
+      margin: 10px 0 0;
+      padding-left: 18px;
+      color: #3f3f46;
+      font-size: 14px;
+    }
+
+    .demo-step li {
+      margin-bottom: 6px;
+    }
+
+    .demo-visual {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .phone-frame {
+      width: 246px;
+      background: #0a0a0a;
+      border-radius: 30px;
+      padding: 9px;
+      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.22);
+      border: 2px solid #27272a;
+    }
+
+    .phone-frame img {
+      display: block;
+      width: 100%;
+      border-radius: 22px;
+    }
+
+    .visual-caption {
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      text-align: center;
+      font-weight: 500;
+    }
+
+    /* Native UI mockups inside phone frames */
+    .phone-screen-mock {
+      border-radius: 22px;
+      overflow: hidden;
+      min-height: 440px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .mock-splash {
+      background: #000000;
+      align-items: center;
+      justify-content: center;
+      padding: 28px;
+    }
+
+    .mock-splash img {
+      width: 168px;
+      border-radius: 0;
+    }
+
+    .mock-shield {
+      background: #000000;
+      color: #ffffff;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 28px 20px;
+    }
+
+    .mock-shield .mock-title {
+      font-size: 19px;
+      font-weight: 800;
+      margin-top: 14px;
+    }
+
+    .mock-shield .mock-app {
+      color: #cbd5e1;
+      font-size: 14px;
+      margin-top: 4px;
+    }
+
+    .mock-shield .mock-timer {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 32px;
+      font-weight: 700;
+      margin: 22px 0 8px;
+      letter-spacing: 0.04em;
+    }
+
+    .mock-shield .mock-mode {
+      font-size: 11.5px;
+      color: #94a3b8;
+      margin-bottom: 26px;
+    }
+
+    .mock-shield .mock-btn {
+      background: #ffffff;
+      color: #000000;
+      font-weight: 700;
+      font-size: 13px;
+      padding: 10px 24px;
+      border-radius: 6px;
+    }
+
+    .mock-app-ui {
+      background: #f9fafb;
+      padding: 20px 14px 16px;
+      color: #111827;
+      font-size: 12px;
+    }
+
+    .mock-header {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin-bottom: 14px;
+    }
+
+    .mock-header img {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+    }
+
+    .mock-header strong {
+      font-size: 17px;
+      display: block;
+      line-height: 1.1;
+    }
+
+    .mock-header span {
+      font-size: 10px;
+      color: #6b7280;
+    }
+
+    .mock-lock-card {
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .mock-lock-card strong {
+      font-size: 12px;
+      display: block;
+    }
+
+    .mock-lock-card small {
+      font-size: 10px;
+      color: #6b7280;
+    }
+
+    .mock-pill {
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    .mock-pill.unlock {
+      background: #f3f4f6;
+      color: #111827;
+    }
+
+    .mock-pill.strict {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+
+    .mock-pill.ok {
+      background: #dcfce7;
+      color: #166534;
+      border-radius: 999px;
+    }
+
+    .mock-footer-btns {
+      margin-top: auto;
+      display: flex;
+      gap: 6px;
+      padding-top: 14px;
+    }
+
+    .mock-footer-btns div {
+      text-align: center;
+      font-weight: 700;
+      font-size: 11px;
+      padding: 9px 6px;
+      border-radius: 9px;
+    }
+
+    .mock-primary {
+      flex: 1.8;
+      background: #111827;
+      color: #ffffff;
+    }
+
+    .mock-secondary {
+      flex: 1;
+      background: #ffffff;
+      color: #111827;
+      border: 1px solid #d1d5db;
+    }
+
+    /* Dual phone frames for side-by-side comparison */
+    .dual-phones {
+      display: flex;
+      gap: 14px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .dual-phones .phone-frame {
+      width: 196px;
+      border-radius: 24px;
+      padding: 7px;
+    }
+
+    .dual-phones .phone-frame img {
+      border-radius: 18px;
+    }
+
+    /* Gallery strip */
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+      margin-top: 18px;
+    }
+
+    .gallery-grid.brand-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .gallery-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      text-align: center;
+    }
+
+    .gallery-item img {
+      width: 100%;
+      max-width: 210px;
+      border-radius: 14px;
+      border: 1px solid #e5e7eb;
+    }
+
+    .gallery-item strong {
+      display: block;
+      font-size: 13.5px;
+      margin-top: 10px;
+    }
+
+    .gallery-item span {
+      display: block;
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin: 14px 0 22px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+
+    thead {
+      background: #f3f4f6;
+    }
+
+    th,
+    td {
+      text-align: left;
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    th {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #3f3f46;
+    }
+
+    /* Code blocks */
+    .code-wrap {
+      position: relative;
+      margin: 12px 0 20px;
+    }
+
+    pre {
+      margin: 0;
+      background: var(--code-bg);
+      color: var(--code-ink);
+      padding: 18px 20px;
+      border-radius: 12px;
+      overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12.8px;
+      line-height: 1.55;
+      border: 1px solid #1f2937;
+    }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.9em;
+    }
+
+    p code,
+    li code,
+    td code {
+      background: #e5e7eb;
+      color: #111827;
+      padding: 1.5px 5px;
+      border-radius: 5px;
+      font-size: 12.5px;
+    }
+
+    .copy-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: #1f2937;
+      color: #e5e7eb;
+      border: 1px solid #374151;
+      border-radius: 7px;
+      padding: 4px 9px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .copy-btn:hover {
+      background: #374151;
+    }
+
+    /* Architecture diagram */
+    .arch-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      overflow-x: auto;
+      margin: 16px 0 24px;
+    }
+
+    .chip {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .chip-green {
+      background: var(--ok-bg);
+      color: var(--ok-ink);
+    }
+
+    .chip-yellow {
+      background: var(--warn-bg);
+      color: var(--warn-ink);
+    }
+
+    .chip-red {
+      background: var(--strict-bg);
+      color: var(--strict);
+    }
+
+    footer.doc-footer {
+      margin-top: 64px;
+      padding: 28px 0 0;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      color: var(--ink-muted);
+      font-size: 13px;
+    }
+
+    /* Responsive */
+    @media (max-width: 980px) {
+      aside.sidebar {
+        transform: translateX(-100%);
+        transition: transform 0.22s ease;
+      }
+
+      aside.sidebar.open {
+        transform: translateX(0);
+      }
+
+      .mobile-bar {
+        display: flex;
+      }
+
+      main.content {
+        margin-left: 0;
+      }
+
+      .hero {
+        padding: 40px 22px;
+      }
+
+      .hero-inner {
+        grid-template-columns: 1fr;
+        text-align: left;
+      }
+
+      .hero h1 {
+        font-size: 36px;
+      }
+
+      .hero-art {
+        justify-content: flex-start;
+      }
+
+      .hero-art img {
+        width: 170px;
+      }
+
+      .container {
+        padding: 0 20px 64px;
+      }
+
+      .grid-3,
+      .gallery-grid,
+      .gallery-grid.brand-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+
+      .demo-step,
+      .demo-step.reverse {
+        grid-template-columns: 1fr;
+        padding: 20px;
+      }
+
+      .demo-step.reverse .demo-visual {
+        order: 0;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="mobile-bar">
+    <div class="mobile-bar-left">
+      <img src="images/focuz-launcher-icon.png" alt="FocuZ icon" />
+      <span>FocuZ Docs</span>
+    </div>
+    <button class="menu-btn" id="menuToggle" type="button">Menu</button>
+  </div>
+
+  <div class="layout">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#overview">
+        <img src="images/focuz-launcher-icon.png" alt="FocuZ Logo" />
+        <div>
+          <div class="brand-title">FocuZ</div>
+          <div class="brand-sub">by Nipun · Release Notes V1.2</div>
+        </div>
+      </a>
+
+      <div class="nav-group">
+        <div class="nav-group-title">User Guide</div>
+        <a class="nav-link active" href="#overview">Overview</a>
+        <a class="nav-link" href="#release-notes-v12">V1.2 Release Notes</a>
+        <a class="nav-link" href="#release-notes">V1.1 Release Notes</a>
+        <a class="nav-link" href="#features">Features</a>
+        <a class="nav-link" href="#demo">Interactive Demo &amp; Usage</a>
+        <a class="nav-link" href="#screenshots">App Gallery</a>
+        <a class="nav-link" href="#tips">Device &amp; OEM Tips</a>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-group-title">Developer Docs</div>
+        <a class="nav-link" href="#requirements">Tech Requirements</a>
+        <a class="nav-link" href="#dependencies">Dependencies</a>
+        <a class="nav-link" href="#architecture">Architecture &amp; Structure</a>
+        <a class="nav-link" href="#bridge-api">Native Bridge API</a>
+        <a class="nav-link" href="#android-internals">Android Internals</a>
+        <a class="nav-link" href="#build-release">Build &amp; Release</a>
+        <a class="nav-link" href="#troubleshooting">Troubleshooting</a>
+      </div>
+
+      <div class="sidebar-footer">
+        Platform: <strong>Android (primary)</strong><br />
+        iOS: Config scaffolded (deferred)<br />
+        Package: <code>com.focuz</code>
+      </div>
+    </aside>
+
+    <main class="content">
+      <!-- Hero -->
+      <header class="hero" id="overview">
+        <div class="hero-inner">
+          <div>
+            <div class="hero-pill">
+              <span class="dot"></span>
+              Standalone Android Release · V1.2 (build 2)
+            </div>
+            <h1>FocuZ <span style="font-weight:500;font-size:28px;color:#a1a1aa;">V1.2</span></h1>
+            <p>
+              A lightweight, distraction-free daily app blocker built with React Native and a native
+              Kotlin enforcement engine. Lock any installed app for a chosen duration—or in Strict Mode
+              with zero early unlocks—backed by a full-screen OS-level overlay shield.
+            </p>
+            <div class="hero-badges">
+              <span class="badge">React Native 0.88.2</span>
+              <span class="badge">Expo SDK 58 (Prebuild)</span>
+              <span class="badge">Kotlin Native Module</span>
+              <span class="badge">Android API 24–37</span>
+              <span class="badge">Hermes + R8</span>
+              <span class="badge">41 MB Universal APK</span>
+            </div>
+            <div class="hero-cta">
+              <a class="btn btn-white" href="#demo">View Real App Demo</a>
+              <a class="btn btn-ghost" href="#release-notes-v12">V1.2 Highlights</a>
+            </div>
+          </div>
+          <div class="hero-art">
+            <img src="images/focuz-lockup-dark-transparent.png" alt="FocuZ by Nipun Lockup" />
+          </div>
+        </div>
+      </header>
+
+      <div class="container">
+
+        <!-- V1.2 Release Notes -->
+        <section class="doc-section" id="release-notes-v12">
+          <div class="section-eyebrow">What's New · Dec 26, 2026 · Version 1.2.0 (versionCode 2)</div>
+          <h2>FocuZ V1.2 Release Notes</h2>
+          <p class="lead">
+            V1.2 upgrades navigation with a floating 3-tab curved-notch bottom bar, guided first-time
+            onboarding, personalized typewriter greeting, orange-highlighted active locks with
+            in-place extension, and a dedicated Contact Developer card.
+          </p>
+
+          <div class="grid-2">
+            <div class="card">
+              <h4><span class="chip chip-green">New</span> 3-Tab Curved Floating Bottom Bar</h4>
+              <p>Liquid-curve black navigation bar with a sliding orange active bubble (<code>#FF8A00</code>) driving synchronized 60 fps transitions across <strong>Home</strong>, <strong>More</strong>, and <strong>Settings</strong>.</p>
+            </div>
+            <div class="card">
+              <h4><span class="chip chip-green">New</span> Guided First-Launch Onboarding</h4>
+              <p>Startup now enforces <strong>Permissions &rarr; Name Prompt &rarr; Main App</strong> with automatic transition once both OS permissions are granted, plus editable <strong>Name</strong> in Settings.</p>
+            </div>
+            <div class="card">
+              <h4><span class="chip chip-green">New</span> Typewriter Home Greeting &amp; Dynamic CTA</h4>
+              <p>Looping typing/deleting <strong>Welcome &lt;Name&gt;</strong> greeting above the centered <strong>Start FocuZ</strong> button. Once your first app is locked, the button swaps for a minimal top-right <strong>+</strong> icon.</p>
+            </div>
+            <div class="card">
+              <h4><span class="chip chip-green">New</span> Locked App Highlight &amp; Extend</h4>
+              <p>Active locks in <strong>Pick Apps</strong> highlight in light orange (<code>#FFF7ED</code> / <code>#FF8A00</code>) with live <code>Locked for - HH:MM:SS</code> countdowns, an <strong>Extend</strong> action, and automatic un-highlighting on expiry.</p>
+            </div>
+            <div class="card">
+              <h4><span class="chip chip-green">Improved</span> Taller Sheet &amp; Duration Guards</h4>
+              <p>Expanded the docked duration sheet past half-screen height (<code>52%</code>) with a drag handle while keeping the compact floating card when the numpad opens, plus real-time typing guards (<code>max 24h / 60m</code>).</p>
+            </div>
+            <div class="card strict-card">
+              <h4><span class="chip chip-red">Fix</span> Strict Mode Always OFF by Default</h4>
+              <p>Strict Mode no longer persists across apps and resets cleanly to OFF every time you open a new app, so it only applies to the lock you intentionally enable it on.</p>
+            </div>
+            <div class="card">
+              <h4><span class="chip chip-green">New</span> More Tab &amp; Contact Developer</h4>
+              <p>Added the <strong>More</strong> page (quick actions + upcoming roadmap) and <strong>Contact Developer</strong> as the last row under <strong>Settings &rarr; About</strong> opening an animated overlay with LinkedIn, GitHub, and Instagram.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- V1.1 Release Notes -->
+        <section class="doc-section" id="release-notes">
+          <div class="section-eyebrow">What's New · Dec 26, 2026</div>
+          <h2>FocuZ V1.1 Release Notes</h2>
+          <p class="lead">
+            V1.1 brings full standalone Android enforcement, real installed app icons, a redesigned
+            duration picker that stays clear of the numpad, official FocuZ branding, and smooth
+            60 fps transitions across every screen.
+          </p>
+
+          <div class="grid-2">
+            <div class="card">
+              <h4><span class="chip chip-green">New</span> Real App Logos in Pick Apps</h4>
+              <p>Native icon caching renders every launchable app's icon once into a 96&times;96 PNG under
+                <code>cacheDir/app_icons/</code> and displays it inside both Pick Apps and the Block App sheet header.
+              </p>
+            </div>
+            <div class="card">
+              <h4><span class="chip chip-green">New</span> Bulletproof Overlay Shield</h4>
+              <p>Switched from background <code>startActivity</code> to a direct <code>WindowManager</code>
+                <code>TYPE_APPLICATION_OVERLAY</code> shield so enforcement works reliably on Android 15 / ColorOS 15.
+              </p>
+            </div>
+            <div class="card">
+              <h4><span class="chip chip-green">Improved</span> Duration Picker &amp; Numpad UX</h4>
+              <p>Replaced the separate Android <code>Modal</code> with an in-screen sheet that floats cleanly at the top
+                when the numpad opens, keeping custom <code>hr</code>/<code>min</code> inputs and <strong>Cancel /
+                  Lock</strong> fully visible.</p>
+            </div>
+            <div class="card strict-card">
+              <h4><span class="chip chip-red">Improved</span> Compact Red Strict Mode Toggle</h4>
+              <p>Replaced Android's faint default switch with a crisp single-line bright red pill toggle
+                (<code>#DC2626</code>) with a clear border even when OFF and spring-animated thumb movement.</p>
+            </div>
+            <div class="card">
+              <h4><span class="chip chip-green">New</span> Immersive Navigation &amp; Transitions</h4>
+              <p>Hides the Android bottom navigation bar while FocuZ is active (transient swipe-up reveal), plus smooth
+                splash crossfade, <code>slide_from_right</code> screen navigation, animated sheet open/close, and press
+                feedback.</p>
+            </div>
+            <div class="card">
+              <h4><span class="chip chip-green">New</span> Official Branding &amp; Standalone APK</h4>
+              <p>Integrated the full split-Z FocuZ logo kit across adaptive/round launcher icons, native splash,
+                animated loading screen, notification vector icon, and overlay shield—shipped as R8-minified
+                <code>FocuZ.apk</code> (41 MB).</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Features -->
+        <section class="doc-section" id="features">
+          <div class="section-eyebrow">Capabilities</div>
+          <h2>Key Features</h2>
+          <p class="lead">
+            FocuZ focuses on one job and keeps the runtime lean: no heavy UI frameworks, no icon font
+            packs, and no background cloud dependencies. Every lock rule lives locally on the device.
+          </p>
+
+          <div class="grid-3">
+            <div class="card">
+              <h4><span class="icon-box">Z</span> Real App Discovery</h4>
+              <p>Lists all launchable apps installed on the phone (excluding FocuZ) with instant search and cached
+                96&times;96 native app icons.</p>
+            </div>
+            <div class="card">
+              <h4><span class="icon-box">&#9201;</span> Flexible Daily Durations</h4>
+              <p>Quick presets (<code>15m</code>, <code>30m</code>, <code>1h</code>, <code>2h</code>,
+                <code>All day</code>) or custom hours &amp; minutes—automatically capped at <code>23:59:59</code> local
+                time.</p>
+            </div>
+            <div class="card strict-card">
+              <h4><span class="icon-box red">!</span> Strict Mode</h4>
+              <p>High-visibility bright red toggle that blocks early unlocks both in the UI and natively in Kotlin until
+                the timer expires.</p>
+            </div>
+            <div class="card">
+              <h4><span class="icon-box">&#9632;</span> OS-Level Overlay Shield</h4>
+              <p>Uses <code>WindowManager</code> <code>TYPE_APPLICATION_OVERLAY</code> directly from a foreground
+                service—works reliably even on Android 15 / ColorOS 15.</p>
+            </div>
+            <div class="card">
+              <h4><span class="icon-box">&#8635;</span> Reboot Persistence</h4>
+              <p>Locks persist in native <code>SharedPreferences</code> (<code>LockStore.kt</code>).
+                <code>BootReceiver</code> restarts monitoring automatically after reboot or app update.</p>
+            </div>
+            <div class="card">
+              <h4><span class="icon-box">&#10024;</span> Smooth Immersive UI</h4>
+              <p>Transient hidden bottom navigation bar, animated splash crossfade, spring-animated toggles, smooth
+                sheet transitions, and top-floating keyboard avoidance.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Usage & Descriptive Demo -->
+        <section class="doc-section" id="demo">
+          <div class="section-eyebrow">Step-by-Step Walkthrough</div>
+          <h2>Usage &amp; Descriptive Demo</h2>
+          <p class="lead">
+            Follow this end-to-end walkthrough to install FocuZ, grant permissions, lock an app, and
+            see the native blocking shield in action.
+          </p>
+
+          <!-- Step 1 -->
+          <div class="demo-step">
+            <div>
+              <span class="step-badge">Step 1 · Install &amp; Home</span>
+              <h3>Install the APK &amp; Open FocuZ</h3>
+              <p>
+                Transfer <code>FocuZ.apk</code> to any Android phone (USB, Quick Share, Google Drive,
+                or WhatsApp Document). Tap to install, allow <em>Install unknown apps</em> if prompted,
+                and launch <strong>FocuZ</strong> from the launcher.
+              </p>
+              <ul>
+                <li>Opens with the pure-black native splash and animated <strong>FocuZ by Nipun</strong> loading lockup,
+                  then crossfades smoothly into <strong>Home</strong>.</li>
+                <li>Notice the bottom Android navigation bar stays hidden while FocuZ is active (swipe up briefly to
+                  reveal it).</li>
+                <li>Runs 100% standalone with embedded Hermes bytecode—no PC, Metro server, or Expo Go required.</li>
+              </ul>
+            </div>
+            <div class="demo-visual">
+              <div class="phone-frame">
+                <img src="images/screen-home-empty.jpeg" alt="FocuZ Home screen empty state" />
+              </div>
+              <div class="visual-caption">Actual Home screen screenshot on OnePlus CPH2423 (V1.1)</div>
+            </div>
+          </div>
+
+          <!-- Step 2 -->
+          <div class="demo-step reverse">
+            <div>
+              <span class="step-badge">Step 2 · Permissions</span>
+              <h3>Grant Usage Access &amp; Overlay Permission</h3>
+              <p>
+                From the <strong>Home</strong> screen, tap <strong>Permissions</strong> to complete the
+                guided two-permission setup. Both permissions are required for real app enforcement.
+              </p>
+              <ul>
+                <li><strong>Usage Access</strong> (<code>PACKAGE_USAGE_STATS</code>): lets FocuZ detect which app is
+                  currently in the foreground.</li>
+                <li><strong>Display Over Other Apps</strong> (<code>SYSTEM_ALERT_WINDOW</code>): lets FocuZ draw the
+                  full-screen black lock shield over blocked apps.</li>
+                <li>Badges refresh automatically via <code>AppState</code> when you return from Android Settings,
+                  flipping from amber <em>Required</em> to green <em>Granted</em>.</li>
+              </ul>
+              <div class="callout warn">
+                <strong>Android 13–15 Sideload Tip ("Restricted setting")</strong>
+                If Usage Access appears grayed out after sideloading the APK, open
+                <em>Settings &rarr; Apps &rarr; FocuZ &rarr; &#8942; (top right) &rarr; Allow restricted settings</em>,
+                then return and enable Usage Access.
+              </div>
+            </div>
+            <div class="demo-visual">
+              <div class="phone-frame">
+                <img src="images/screen-permissions.jpeg" alt="FocuZ Android Permissions granted" />
+              </div>
+              <div class="visual-caption">Actual Permissions screen with both OS permissions granted (V1.1)</div>
+            </div>
+          </div>
+
+          <!-- Step 3 -->
+          <div class="demo-step">
+            <div>
+              <span class="step-badge">Step 3 · Pick Apps</span>
+              <h3>Browse Real Installed Apps with Logos &amp; Search</h3>
+              <p>
+                Tap <strong>Quick Lock</strong> on Home to open <strong>Pick Apps</strong>. FocuZ
+                queries Android's <code>PackageManager</code> for all launchable apps on the device
+                (excluding FocuZ itself) and sorts them alphabetically.
+              </p>
+              <ul>
+                <li>Shows every app's real <strong>40&times;40 cached icon</strong> (rendered once to
+                  <code>cacheDir/app_icons/</code>) with crisp smooth scrolling.</li>
+                <li>Type in <strong>Search installed apps...</strong> to filter instantly by app name or package ID.
+                </li>
+                <li>Tap any app row to smoothly slide open its duration picker sheet.</li>
+              </ul>
+            </div>
+            <div class="demo-visual">
+              <div class="phone-frame">
+                <img src="images/screen-pick-apps.jpeg" alt="FocuZ Pick Apps screenshot with real logos" />
+              </div>
+              <div class="visual-caption">Actual Pick Apps screen with cached native app icons (V1.1)</div>
+            </div>
+          </div>
+
+          <!-- Step 4 -->
+          <div class="demo-step reverse">
+            <div>
+              <span class="step-badge">Step 4 · Duration &amp; Strict Mode</span>
+              <h3>Choose Block Duration &amp; Strict Mode</h3>
+              <p>
+                The duration picker shows the selected app's icon right in the header, asks
+                <em>"How long do you want to block this app?"</em>, and updates the unlock clock preview live.
+              </p>
+              <ul>
+                <li><strong>Quick presets:</strong> single-row <code>15m</code>, <code>30m</code>, <code>1h</code>,
+                  <code>2h</code>, and <code>All day</code> (capped at <code>23:59:59</code>).</li>
+                <li><strong>Custom duration:</strong> Tap <code>hr</code> or <code>min</code> to open the numpad. The
+                  card glides cleanly to the top so inputs and <strong>Cancel / Lock</strong> buttons are never hidden.
+                </li>
+                <li><strong>Strict Mode (red pill):</strong> Toggle ON to prevent early unlocking until the timer
+                  ends—enforced in both JS and Kotlin.</li>
+              </ul>
+            </div>
+            <div class="demo-visual">
+              <div class="dual-phones">
+                <div class="phone-frame">
+                  <img src="images/screen-duration-docked.jpeg" alt="Block Amazon duration sheet docked" />
+                </div>
+                <div class="phone-frame">
+                  <img src="images/screen-duration-custom.jpeg" alt="Block Amazon custom 2h 30m with numpad" />
+                </div>
+              </div>
+              <div class="visual-caption">Docked sheet (left) and custom 2h 30m above numpad (right) — V1.1</div>
+            </div>
+          </div>
+
+          <!-- Step 5 -->
+          <div class="demo-step">
+            <div>
+              <span class="step-badge">Step 5 · Active Enforcement</span>
+              <h3>Automatic Full-Screen Lock Shield</h3>
+              <p>
+                Whenever a locked app is opened from the launcher or app switcher, FocuZ's foreground
+                service detects it within <code>350 ms</code> and immediately places a pure-black,
+                full-screen blocking shield directly over it.
+              </p>
+              <ul>
+                <li>Displays the crisp vector <strong>FocuZ</strong> split-Z mark, app name, live <code>HH:MM:SS</code>
+                  countdown, and mode status.</li>
+                <li>Pressing <strong>Back</strong> or tapping <strong>Go Home</strong> returns directly to your launcher
+                  without exposing the blocked app.</li>
+                <li>Once all locks expire, <code>AppMonitorService</code> automatically removes the shield and stops
+                  itself to save battery.</li>
+              </ul>
+            </div>
+            <div class="demo-visual">
+              <div class="phone-frame">
+                <div class="phone-screen-mock mock-shield">
+                  <svg width="52" height="52" viewBox="0 0 100 100" aria-label="FocuZ mark">
+                    <path fill="#FFFFFF"
+                      d="M0,0L0,22L56,22L0,78L0,95.76L95.76,0ZM100,100L100,78L44,78L100,22L100,4.24L4.24,100Z" />
+                  </svg>
+                  <div style="font-weight:700;font-size:14px;margin-top:10px;letter-spacing:0.08em;">FocuZ</div>
+                  <div class="mock-title">App Locked</div>
+                  <div class="mock-app">ChatGPT</div>
+                  <div class="mock-timer">00:01:42</div>
+                  <div class="mock-mode">Strict mode enabled — cannot unlock early</div>
+                  <div class="mock-btn">Go Home</div>
+                </div>
+              </div>
+              <div class="visual-caption">Visual representation of native WindowManager overlay (AppMonitorService.kt)
+              </div>
+            </div>
+          </div>
+
+          <!-- Step 6 -->
+          <div class="demo-step reverse">
+            <div>
+              <span class="step-badge">Step 6 · Manage Locks</span>
+              <h3>Live Countdowns: Standard vs Strict Mode</h3>
+              <p>
+                Return to the <strong>Home</strong> screen anytime to see every active lock with a
+                ticking countdown updated every second.
+              </p>
+              <ul>
+                <li><strong>Standard locks</strong> show an <strong>Unlock</strong> button that removes the rule
+                  immediately and stops monitoring when no locks remain.</li>
+                <li><strong>Strict locks</strong> display a red <strong>Strict</strong> badge and hide the unlock button
+                  until the timer reaches zero.</li>
+                <li>Card additions and removals animate smoothly via <code>LayoutAnimation</code>.</li>
+              </ul>
+            </div>
+            <div class="demo-visual">
+              <div class="dual-phones">
+                <div class="phone-frame">
+                  <img src="images/screen-home-standard.jpeg" alt="Home screen active standard lock" />
+                </div>
+                <div class="phone-frame">
+                  <img src="images/screen-home-strict.jpeg" alt="Home screen active strict lock" />
+                </div>
+              </div>
+              <div class="visual-caption">Standard lock with Unlock (left) vs Strict lock (right) — V1.1</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Screenshot & Brand Gallery -->
+        <section class="doc-section" id="screenshots">
+          <div class="section-eyebrow">Visual Reference</div>
+          <h2>Complete V1.1 Screenshot Gallery &amp; Brand Assets</h2>
+          <div class="gallery-grid">
+            <div class="gallery-item">
+              <img src="images/screen-home-empty.jpeg" alt="Home screen empty" />
+              <strong>Home (Empty)</strong>
+              <span>Hidden nav bar &amp; clean entry</span>
+            </div>
+            <div class="gallery-item">
+              <img src="images/screen-permissions.jpeg" alt="Android permissions granted" />
+              <strong>Permissions</strong>
+              <span>Usage Access &amp; Overlay granted</span>
+            </div>
+            <div class="gallery-item">
+              <img src="images/screen-pick-apps.jpeg" alt="Pick Apps with logos" />
+              <strong>Pick Apps</strong>
+              <span>Real cached icons &amp; search</span>
+            </div>
+            <div class="gallery-item">
+              <img src="images/screen-duration-docked.jpeg" alt="Duration sheet docked" />
+              <strong>Duration Sheet</strong>
+              <span>1-row presets &amp; red Strict pill</span>
+            </div>
+            <div class="gallery-item">
+              <img src="images/screen-duration-numpad.jpeg" alt="Duration sheet above numpad" />
+              <strong>Numpad Mode</strong>
+              <span>Floats cleanly above keyboard</span>
+            </div>
+            <div class="gallery-item">
+              <img src="images/screen-duration-custom.jpeg" alt="Custom 2h 30m duration" />
+              <strong>Custom Duration</strong>
+              <span>2h 30m live preview (until 17:47)</span>
+            </div>
+            <div class="gallery-item">
+              <img src="images/screen-home-standard.jpeg" alt="Standard active lock" />
+              <strong>Standard Lock</strong>
+              <span>Live timer with Unlock button</span>
+            </div>
+            <div class="gallery-item">
+              <img src="images/screen-home-strict.jpeg" alt="Strict active lock" />
+              <strong>Strict Lock</strong>
+              <span>Locked until timer hits 00:00</span>
+            </div>
+          </div>
+          <div class="gallery-grid brand-grid" style="margin-top:16px;">
+            <div class="gallery-item" style="background:#000;color:#fff;">
+              <img src="images/focuz-app-icon-dark.png" alt="Dark app icon"
+                style="max-width:120px;border-color:#262626;" />
+              <strong>App Icon (Dark)</strong>
+              <span style="color:#a1a1aa;">Launcher &amp; splash base (1024&times;1024)</span>
+            </div>
+            <div class="gallery-item" style="background:#000;color:#fff;">
+              <img src="images/focuz-lockup-dark-transparent.png" alt="Dark transparent lockup"
+                style="max-width:120px;border-color:#262626;" />
+              <strong>Lockup (Dark)</strong>
+              <span style="color:#a1a1aa;">Splash &amp; animated loading screen</span>
+            </div>
+            <div class="gallery-item">
+              <img src="images/focuz-lockup-light-transparent.png" alt="Light transparent lockup"
+                style="max-width:120px;" />
+              <strong>Lockup (Light)</strong>
+              <span>Documentation &amp; light surfaces</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Device & OEM Tips -->
+        <section class="doc-section" id="tips">
+          <div class="section-eyebrow">Reliability</div>
+          <h2>Device &amp; OEM Background Tips</h2>
+          <p class="lead">
+            Some Android manufacturers (OnePlus/ColorOS, Xiaomi/HyperOS, Oppo, Vivo, Realme)
+            aggressively freeze background services even when a foreground notification is active.
+          </p>
+          <div class="grid-2">
+            <div class="card">
+              <h4>Allow Background Activity</h4>
+              <p>Go to <em>Settings &rarr; Apps &rarr; FocuZ &rarr; Battery usage</em> and enable <strong>Allow
+                  background activity</strong> (or <em>Unrestricted</em>) so monitoring stays alive when the screen
+                turns off.</p>
+            </div>
+            <div class="card">
+              <h4>Lock in Recents (Optional)</h4>
+              <p>On ColorOS/MIUI, open the Recents switcher and lock the FocuZ card to discourage the OEM freezer from
+                killing the service process during long sessions.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Developer: Tech Requirements -->
+        <section class="doc-section" id="requirements">
+          <div class="section-eyebrow">Developer Guide</div>
+          <h2>Technical Requirements &amp; Build Environment</h2>
+          <p class="lead">
+            FocuZ relies on OS-level native Android APIs and C++ JSI modules (<code>react-native-mmkv</code>).
+            <strong>Do not use Expo Go</strong> for functional testing—always use a Prebuild development
+            build or standalone release APK.
+          </p>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Component</th>
+                  <th>Verified / Configured Version</th>
+                  <th>Notes</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Node.js</td>
+                  <td><code>v20 LTS+</code> (tested on <code>v24.22.0</code>)</td>
+                  <td>Required for Expo CLI, Metro, and Gradle JS bundling</td>
+                </tr>
+                <tr>
+                  <td>Package Manager</td>
+                  <td><code>npm</code> (tested on <code>11.19.1</code>)</td>
+                  <td>Use <code>npx expo install</code> for SDK-aligned native packages</td>
+                </tr>
+                <tr>
+                  <td>Java / JDK</td>
+                  <td>JDK <code>17</code> or <code>21</code> (tested on <code>21.0.11</code>)</td>
+                  <td>Gradle 9.4.1 supports JDK 21 out of the box</td>
+                </tr>
+                <tr>
+                  <td>Gradle</td>
+                  <td><code>9.4.1</code> (wrapper)</td>
+                  <td>Configured under <code>FocuZ/android/gradlew</code></td>
+                </tr>
+                <tr>
+                  <td>Android SDK</td>
+                  <td><code>compileSdk 37</code>, <code>targetSdk 36</code>, <code>minSdk 24</code></td>
+                  <td>Build-Tools <code>37.0.0</code>, NDK <code>27.1.12297006</code></td>
+                </tr>
+                <tr>
+                  <td>Kotlin / KSP</td>
+                  <td><code>2.2.10</code> / <code>2.2.10-2.0.2</code></td>
+                  <td>All native modules written in Kotlin</td>
+                </tr>
+                <tr>
+                  <td>JS Engine &amp; Arch</td>
+                  <td>Hermes + New Architecture (<code>newArchEnabled=true</code>)</td>
+                  <td><code>edgeToEdgeEnabled=true</code>, <code>inlineRequires=true</code></td>
+                </tr>
+                <tr>
+                  <td>iOS (Deferred)</td>
+                  <td>macOS, Xcode 15+, CocoaPods, iOS 16+ device</td>
+                  <td>Entitlements scaffolded; Swift extensions not yet implemented</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Dependencies -->
+        <section class="doc-section" id="dependencies">
+          <div class="section-eyebrow">Lean Stack</div>
+          <h2>Dependencies (<code>FocuZ/package.json</code>)</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Package</th>
+                  <th>Version</th>
+                  <th>Role</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>expo</code></td>
+                  <td><code>~58.1.5</code></td>
+                  <td>Prebuild / CNG tooling, CLI, and native autolinking</td>
+                </tr>
+                <tr>
+                  <td><code>react</code> / <code>react-native</code></td>
+                  <td><code>19.3.0</code> / <code>0.88.2</code></td>
+                  <td>Core UI runtime (New Architecture enabled)</td>
+                </tr>
+                <tr>
+                  <td><code>@react-navigation/native</code></td>
+                  <td><code>^7.5.5</code></td>
+                  <td>Navigation container &amp; lifecycle listeners</td>
+                </tr>
+                <tr>
+                  <td><code>@react-navigation/native-stack</code></td>
+                  <td><code>^7.22.0</code></td>
+                  <td>Native stack screen transitions (<code>slide_from_right</code>)</td>
+                </tr>
+                <tr>
+                  <td><code>react-native-screens</code></td>
+                  <td><code>~4.31.0</code></td>
+                  <td>Native Android Fragment-backed screens</td>
+                </tr>
+                <tr>
+                  <td><code>react-native-safe-area-context</code></td>
+                  <td><code>~5.11.1</code></td>
+                  <td>Safe-area insets for notches &amp; transient nav bars</td>
+                </tr>
+                <tr>
+                  <td><code>react-native-mmkv</code></td>
+                  <td><code>^4.3.2</code></td>
+                  <td>Fast C++/Nitro JSI key-value storage (<code>createMMKV</code>)</td>
+                </tr>
+                <tr>
+                  <td><code>react-native-svg</code></td>
+                  <td><code>15.16.0</code></td>
+                  <td>Crisp vector <code>FocuZLogo</code> component (no icon font pack)</td>
+                </tr>
+                <tr>
+                  <td><code>expo-status-bar</code></td>
+                  <td><code>~58.0.6</code></td>
+                  <td>Light/dark status bar style switching</td>
+                </tr>
+                <tr>
+                  <td><code>typescript</code></td>
+                  <td><code>~6.0.3</code> (dev)</td>
+                  <td>Strict type checking (<code>npx tsc --noEmit</code>)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Architecture & Directory Structure -->
+        <section class="doc-section" id="architecture">
+          <div class="section-eyebrow">System Design</div>
+          <h2>Architecture &amp; Directory Structure</h2>
+          <p class="lead">
+            All platform-specific enforcement sits behind a single TypeScript interface
+            (<code>AppBlockerBridgeSpec</code>), keeping React screens clean and decoupled from OS APIs.
+          </p>
+
+          <div class="arch-card">
+            <svg viewBox="0 0 920 230" width="100%" role="img" aria-label="FocuZ Android Architecture Diagram">
+              <defs>
+                <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6"
+                  orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#111827" />
+                </marker>
+              </defs>
+              <!-- Layer boxes -->
+              <rect x="10" y="25" width="180" height="80" rx="12" fill="#f3f4f6" stroke="#111827" stroke-width="1.5" />
+              <text x="100" y="55" text-anchor="middle" font-weight="700" font-size="13" fill="#000">React Native
+                UI</text>
+              <text x="100" y="75" text-anchor="middle" font-size="11" fill="#52525b">Home · AppPicker</text>
+              <text x="100" y="90" text-anchor="middle" font-size="11" fill="#52525b">Permissions · LockCard</text>
+
+              <rect x="10" y="135" width="180" height="65" rx="12" fill="#ffffff" stroke="#d1d5db" stroke-width="1.5" />
+              <text x="100" y="162" text-anchor="middle" font-weight="700" font-size="12.5"
+                fill="#000">lockStore.ts</text>
+              <text x="100" y="180" text-anchor="middle" font-size="11" fill="#52525b">MMKV v4 (fallback Map)</text>
+
+              <rect x="240" y="25" width="175" height="80" rx="12" fill="#000000" />
+              <text x="327" y="56" text-anchor="middle" font-weight="700" font-size="13"
+                fill="#ffffff">AppBlockerBridge.ts</text>
+              <text x="327" y="76" text-anchor="middle" font-size="11" fill="#a1a1aa">Unified TS Contract</text>
+              <text x="327" y="91" text-anchor="middle" font-size="11" fill="#a1a1aa">NativeModules bridge</text>
+
+              <rect x="465" y="25" width="190" height="80" rx="12" fill="#f3f4f6" stroke="#111827" stroke-width="1.5" />
+              <text x="560" y="55" text-anchor="middle" font-weight="700" font-size="13"
+                fill="#000">AppBlockerModule.kt</text>
+              <text x="560" y="74" text-anchor="middle" font-size="11" fill="#52525b">PackageManager + Icons</text>
+              <text x="560" y="89" text-anchor="middle" font-size="11" fill="#52525b">AppOps · Strict checks</text>
+
+              <rect x="465" y="135" width="190" height="65" rx="12" fill="#ffffff" stroke="#d1d5db"
+                stroke-width="1.5" />
+              <text x="560" y="162" text-anchor="middle" font-weight="700" font-size="12.5"
+                fill="#000">LockStore.kt</text>
+              <text x="560" y="180" text-anchor="middle" font-size="11" fill="#52525b">SharedPreferences JSON</text>
+
+              <rect x="705" y="25" width="205" height="80" rx="12" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5" />
+              <text x="807" y="55" text-anchor="middle" font-weight="700" font-size="13"
+                fill="#991b1b">AppMonitorService.kt</text>
+              <text x="807" y="74" text-anchor="middle" font-size="11" fill="#7f1d1d">UsageEvents poll (350ms)</text>
+              <text x="807" y="89" text-anchor="middle" font-size="11" fill="#7f1d1d">TYPE_APPLICATION_OVERLAY</text>
+
+              <rect x="705" y="135" width="205" height="65" rx="12" fill="#ffffff" stroke="#d1d5db"
+                stroke-width="1.5" />
+              <text x="807" y="162" text-anchor="middle" font-weight="700" font-size="12.5"
+                fill="#000">BootReceiver.kt</text>
+              <text x="807" y="180" text-anchor="middle" font-size="11" fill="#52525b">Restarts on reboot/update</text>
+
+              <!-- Arrows -->
+              <line x1="190" y1="65" x2="238" y2="65" stroke="#111827" stroke-width="1.6" marker-end="url(#arrow)" />
+              <line x1="100" y1="105" x2="100" y2="133" stroke="#111827" stroke-width="1.4" marker-end="url(#arrow)" />
+              <line x1="415" y1="65" x2="463" y2="65" stroke="#111827" stroke-width="1.6" marker-end="url(#arrow)" />
+              <line x1="560" y1="105" x2="560" y2="133" stroke="#111827" stroke-width="1.4" marker-end="url(#arrow)" />
+              <line x1="655" y1="65" x2="703" y2="65" stroke="#111827" stroke-width="1.6" marker-end="url(#arrow)" />
+              <line x1="655" y1="167" x2="703" y2="95" stroke="#52525b" stroke-width="1.2" stroke-dasharray="4 3"
+                marker-end="url(#arrow)" />
+              <line x1="807" y1="135" x2="807" y2="107" stroke="#111827" stroke-width="1.4" marker-end="url(#arrow)" />
+            </svg>
+          </div>
+
+          <div class="code-wrap">
+            <button class="copy-btn" type="button">Copy</button>
+            <pre><code>FocusApp/
+├── FocuZ.apk                                # Standalone release APK (arm64-v8a + armeabi-v7a)
+├── app-blocker-project-setup-installation-guide.md
+├── docs/
+│   ├── focuz_release_notes_V1.2.html        # V1.2 Release Notes &amp; documentation
+│   ├── focuz_release_notes_V1.1.html        # V1.1 Release Notes (archived)
+│   └── images/                              # Brand assets &amp; device screenshots
+└── FocuZ/
+    ├── app.json                             # Expo config, com.focuz, permissions, splash
+    ├── metro.config.js                      # inlineRequires: true
+    ├── index.ts                             # Entry pointing to ./src/App
+    ├── assets/branding/                     # Official FocuZ logo kit (SVG + PNG)
+    ├── src/
+    │   ├── App.tsx                          # Splash fade + NativeStackNavigator
+    │   ├── bridge/
+    │   │   ├── AppBlockerBridge.ts          # Unified TS bridge wrapper
+    │   │   └── types.ts                     # AppInfo, LockRule, PermissionStatus, spec
+    │   ├── storage/
+    │   │   └── lockStore.ts                 # MMKV v4 + safe Expo Go in-memory fallback
+    │   ├── components/
+    │   │   ├── FocuZLogo.tsx                # Inline SVG split-Z mark
+    │   │   ├── LoadingScreen.tsx            # Animated dark launch screen
+    │   │   └── LockCard.tsx                 # Animated lock row with live countdown
+    │   └── screens/
+    │       ├── HomeScreen.tsx               # Active locks, countdowns, Quick Lock
+    │       ├── AppPickerScreen.tsx          # Installed apps, icons, search, duration sheet
+    │       └── PermissionsScreen.tsx        # Usage Access &amp; Overlay onboarding
+    └── android/
+        ├── local.properties                 # Local sdk.dir configuration
+        ├── gradle.properties                # R8 minify, shrinkResources, Hermes, New Arch
+        └── app/
+            ├── proguard-rules.pro           # Keep rules for com.focuz &amp; @ReactMethod
+            └── src/main/
+                ├── AndroidManifest.xml      # Permissions, service, receiver, overlay activity
+                ├── res/                     # Adaptive icons, splash lockup, vector notif icon
+                └── java/com/focuz/
+                    ├── MainActivity.kt      # Transient immersive navigation bar hiding
+                    ├── MainApplication.kt   # Registers AppBlockerPackage()
+                    ├── AppBlockerPackage.kt # BaseReactPackage (New Arch compatible)
+                    ├── AppBlockerModule.kt  # JS-exposed native module + icon cache
+                    ├── LockStore.kt         # SharedPreferences JSON lock persistence
+                    ├── AppMonitorService.kt # Foreground service + WindowManager shield
+                    ├── BlockOverlayActivity.kt # Activity fallback overlay
+                    ├── BootReceiver.kt      # Restarts monitoring after reboot/update
+                    └── FocuZMarkView.kt     # Native Path vector logo for overlay</code></pre>
+          </div>
+        </section>
+
+        <!-- Bridge API -->
+        <section class="doc-section" id="bridge-api">
+          <div class="section-eyebrow">Contract</div>
+          <h2>Unified Native Bridge API (<code>src/bridge/types.ts</code>)</h2>
+
+          <div class="code-wrap">
+            <button class="copy-btn" type="button">Copy</button>
+            <pre><code>export interface AppInfo {
+  id: string;        // Package name on Android; opaque token key on iOS
+  name: string;
+  iconUri?: string;  // Cached local file:// icon URI on Android
+}
+
+export interface LockRule {
+  targetId: string;  // Package name on Android; opaque token key on iOS
+  appName: string;
+  lockedAt: number;  // Unix timestamp (ms)
+  unlockAt: number;  // Unix timestamp (ms), capped at 23:59:59.999 local time
+  strictMode: boolean;
+}
+
+export interface PermissionStatus {
+  usageAccessGranted: boolean; // Android UsageStats / iOS FamilyControls auth
+  overlayGranted: boolean;     // Android Draw Over Apps (always true on iOS)
+}
+
+export interface AppBlockerBridgeSpec {
+  checkPermissions(): Promise&lt;PermissionStatus&gt;;
+  requestPermissions(): Promise&lt;PermissionStatus&gt;;
+  getInstalledApps(): Promise&lt;AppInfo[]&gt;;         // Android only
+  openNativeAppPicker(): Promise&lt;string[]&gt;;       // iOS FamilyActivityPicker
+  lockApp(targetId: string, durationMs: number, strictMode: boolean): Promise&lt;void&gt;;
+  unlockApp(targetId: string): Promise&lt;void&gt;;
+  getActiveLocks(): Promise&lt;LockRule[]&gt;;
+}</code></pre>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Method</th>
+                  <th>Android Implementation Behavior</th>
+                  <th>Reject Codes</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>checkPermissions()</code></td>
+                  <td>Checks <code>AppOpsManager.OPSTR_GET_USAGE_STATS</code> and
+                    <code>Settings.canDrawOverlays()</code>.</td>
+                  <td><code>PERMISSION_CHECK_ERROR</code></td>
+                </tr>
+                <tr>
+                  <td><code>requestPermissions()</code></td>
+                  <td>Opens Usage Access settings first if missing, otherwise Draw Over Apps settings for
+                    <code>com.focuz</code>.</td>
+                  <td><code>PERMISSION_REQUEST_ERROR</code></td>
+                </tr>
+                <tr>
+                  <td><code>getInstalledApps()</code></td>
+                  <td>Queries <code>ACTION_MAIN</code> + <code>CATEGORY_LAUNCHER</code>, excludes self, caches
+                    96&times;96 PNG icons in <code>cacheDir/app_icons/</code>, sorts by name.</td>
+                  <td><code>INSTALLED_APPS_ERROR</code></td>
+                </tr>
+                <tr>
+                  <td><code>lockApp(id, ms, strict)</code></td>
+                  <td>Caps <code>unlockAt</code> to local <code>23:59:59.999</code>, persists rule in
+                    <code>LockStore</code>, calls <code>AppMonitorService.start()</code>.</td>
+                  <td><code>INVALID_DURATION</code>, <code>LOCK_APP_ERROR</code></td>
+                </tr>
+                <tr>
+                  <td><code>unlockApp(id)</code></td>
+                  <td>Blocks early unlock when <code>strictMode</code> is true and still active; stops service when last
+                    lock is removed.</td>
+                  <td><code>STRICT_LOCK_ACTIVE</code>, <code>UNLOCK_APP_ERROR</code></td>
+                </tr>
+                <tr>
+                  <td><code>getActiveLocks()</code></td>
+                  <td>Prunes expired locks, stops service if empty, returns active <code>LockRule[]</code>.</td>
+                  <td><code>GET_LOCKS_ERROR</code></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Android Internals -->
+        <section class="doc-section" id="android-internals">
+          <div class="section-eyebrow">Platform Engineering</div>
+          <h2>Android Internals &amp; Design Decisions</h2>
+
+          <h3>Manifest Permissions</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Permission</th>
+                  <th>Why FocuZ Needs It</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>PACKAGE_USAGE_STATS</code></td>
+                  <td>Reads foreground activity transitions via <code>UsageStatsManager.queryEvents()</code>.</td>
+                </tr>
+                <tr>
+                  <td><code>SYSTEM_ALERT_WINDOW</code></td>
+                  <td>Draws the full-screen <code>TYPE_APPLICATION_OVERLAY</code> lock shield directly over blocked
+                    apps.</td>
+                </tr>
+                <tr>
+                  <td><code>FOREGROUND_SERVICE</code> + <code>FOREGROUND_SERVICE_SPECIAL_USE</code></td>
+                  <td>Keeps <code>AppMonitorService</code> alive under Android 14+ with declared
+                    <code>PROPERTY_SPECIAL_USE_FGS_SUBTYPE</code>.</td>
+                </tr>
+                <tr>
+                  <td><code>QUERY_ALL_PACKAGES</code></td>
+                  <td>Discovers all launchable user apps on Android 11+ (API 30+) for Pick Apps.</td>
+                </tr>
+                <tr>
+                  <td><code>RECEIVE_BOOT_COMPLETED</code></td>
+                  <td>Triggers <code>BootReceiver</code> to resume monitoring after reboot or app update.</td>
+                </tr>
+                <tr>
+                  <td><code>POST_NOTIFICATIONS</code></td>
+                  <td>Allows the ongoing foreground monitoring notification on Android 13+.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="callout info">
+            <strong>Why <code>WindowManager</code> Overlay Replaced
+              <code>startActivity(BlockOverlayActivity)</code></strong>
+            Testing on OnePlus CPH2423 (Android 15 / ColorOS 15, <code>targetSdk 36</code>) revealed that
+            background <code>startActivity()</code> calls from a service are suppressed by OEM/OS
+            background-activity-launch restrictions—even when <code>SYSTEM_ALERT_WINDOW</code> is granted.
+            Drawing a modal full-screen <code>TYPE_APPLICATION_OVERLAY</code> view directly inside
+            <code>AppMonitorService</code> uses the granted overlay permission directly, displays
+            instantaneously, blocks touches underneath, intercepts Back, and suppresses re-flash for
+            1.5 s after tapping <strong>Go Home</strong>.
+          </div>
+
+          <h3>Icon Caching Strategy</h3>
+          <p>
+            Instead of sending 150+ base64 images across the React Native bridge,
+            <code>AppBlockerModule.kt</code> renders each drawable once into a <code>96&times;96</code>
+            <code>ARGB_8888</code> PNG under <code>cacheDir/app_icons/&lt;pkg&gt;.png</code> and
+            returns lightweight <code>file://</code> URIs. Subsequent opens reuse the cache instantly.
+          </p>
+
+          <h3>R8 / ProGuard Keep Rules</h3>
+          <p>
+            Because <code>android.enableMinifyInReleaseBuilds=true</code> and
+            <code>android.enableShrinkResourcesInReleaseBuilds=true</code> are enabled,
+            <code>FocuZ/android/app/proguard-rules.pro</code> explicitly retains all
+            <code>com.focuz.*</code> native classes and every method annotated with
+            <code>@com.facebook.react.bridge.ReactMethod</code>.
+          </p>
+
+          <div class="callout strict">
+            <strong>Important: Do NOT Run <code>npx expo prebuild --clean</code></strong>
+            Native Kotlin classes, manifest registrations, adaptive icons, and splash assets live
+            directly inside <code>FocuZ/android/</code>. Running <code>--clean</code> will wipe them
+            unless you first migrate those modifications into a custom Expo Config Plugin.
+          </div>
+        </section>
+
+        <!-- Build & Release -->
+        <section class="doc-section" id="build-release">
+          <div class="section-eyebrow">Workflows</div>
+          <h2>Build, Run &amp; Release Commands</h2>
+
+          <h3>TypeScript Check</h3>
+          <div class="code-wrap">
+            <button class="copy-btn" type="button">Copy</button>
+            <pre><code>cd /home/nipunrawat/Work/Projects/FocusApp/FocuZ
+npx tsc --noEmit</code></pre>
+          </div>
+
+          <h3>Development Build (USB Debugging + Metro Fast Refresh)</h3>
+          <div class="code-wrap">
+            <button class="copy-btn" type="button">Copy</button>
+            <pre><code>export ANDROID_HOME=/home/nipunrawat/Android/Sdk
+export PATH="$PATH:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools"
+
+cd /home/nipunrawat/Work/Projects/FocusApp/FocuZ
+npx expo run:android
+
+# If Metro runs separately over USB (bypasses Linux firewall on port 8081):
+adb reverse tcp:8081 tcp:8081
+npx expo start --localhost --port 8081</code></pre>
+          </div>
+
+          <h3>Standalone Release APK (Shareable to Other Phones)</h3>
+          <div class="code-wrap">
+            <button class="copy-btn" type="button">Copy</button>
+            <pre><code>cd /home/nipunrawat/Work/Projects/FocusApp/FocuZ/android
+
+# Universal phone APK (arm64-v8a + armeabi-v7a, ~41 MB):
+./gradlew :app:assembleRelease -PreactNativeArchitectures=armeabi-v7a,arm64-v8a
+
+# Smaller APK for modern 64-bit phones only:
+./gradlew :app:assembleRelease -PreactNativeArchitectures=arm64-v8a
+
+# Output location:
+# FocuZ/android/app/build/outputs/apk/release/app-release.apk</code></pre>
+          </div>
+
+          <h3>Play Store App Bundle (<code>.aab</code>)</h3>
+          <div class="code-wrap">
+            <button class="copy-btn" type="button">Copy</button>
+            <pre><code>cd /home/nipunrawat/Work/Projects/FocusApp/FocuZ/android
+./gradlew :app:bundleRelease</code></pre>
+          </div>
+          <p style="font-size:13.5px;color:var(--ink-muted);">
+            Note: The release build currently uses <code>signingConfigs.debug</code> in
+            <code>android/app/build.gradle</code> for easy sideloading. Generate and configure a
+            dedicated upload keystore before publishing to Google Play.
+          </p>
+
+          <h3>Live Native Debugging (Logcat)</h3>
+          <div class="code-wrap">
+            <button class="copy-btn" type="button">Copy</button>
+            <pre><code>adb logcat -s FocuZMonitor ReactNativeJS AndroidRuntime
+adb shell appops get com.focuz | grep -E "SYSTEM_ALERT_WINDOW|GET_USAGE_STATS|ACCESS_RESTRICTED_SETTINGS"
+adb shell run-as com.focuz cat shared_prefs/focuz_lock_store.xml</code></pre>
+          </div>
+        </section>
+
+        <!-- Troubleshooting -->
+        <section class="doc-section" id="troubleshooting">
+          <div class="section-eyebrow">Support Matrix</div>
+          <h2>Platform Status &amp; Troubleshooting</h2>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Symptom / Area</th>
+                  <th>Status / Cause</th>
+                  <th>Fix</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Blocked app opens normally</td>
+                  <td><span class="chip chip-yellow">Permissions / OEM</span> Missing Usage Access, Overlay, or OEM
+                    freezer killed service.</td>
+                  <td>Confirm both toggles green in <strong>Permissions</strong>, allow background activity in App Info,
+                    inspect <code>adb logcat -s FocuZMonitor</code>.</td>
+                </tr>
+                <tr>
+                  <td>Usage Access toggle grayed out</td>
+                  <td><span class="chip chip-red">Android 13–15</span> <code>ACCESS_RESTRICTED_SETTINGS: deny</code> on
+                    sideloaded APKs.</td>
+                  <td><em>Settings &rarr; Apps &rarr; FocuZ &rarr; &#8942; &rarr; Allow restricted settings</em>.</td>
+                </tr>
+                <tr>
+                  <td>Expo Go shows no apps / preview notice</td>
+                  <td><span class="chip chip-yellow">Expected</span> Expo Go cannot bundle custom Kotlin or Nitro/MMKV.
+                  </td>
+                  <td>Install <code>FocuZ.apk</code> or run <code>npx expo run:android</code>.</td>
+                </tr>
+                <tr>
+                  <td>iOS Support</td>
+                  <td><span class="chip chip-yellow">Deferred</span> <code>FocuZ.entitlements</code>
+                    (<code>FamilyControls</code> &amp; <code>group.com.focuz</code>) scaffolded.</td>
+                  <td>Requires macOS + Xcode 15+, Swift bridge, <code>DeviceActivityMonitor</code> &amp;
+                    <code>ShieldConfiguration</code> extensions.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <footer class="doc-footer">
+          <div><strong>FocuZ</strong> by Nipun · Release Notes V1.2 &amp; Developer Documentation</div>
+          <div>Built with React Native 0.88 · Expo SDK 58 · Kotlin</div>
+        </footer>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    // Mobile sidebar toggle
+    const sidebar = document.getElementById('sidebar');
+    const menuToggle = document.getElementById('menuToggle');
+    if (menuToggle) {
+      menuToggle.addEventListener('click', () => sidebar.classList.toggle('open'));
+    }
+    document.querySelectorAll('.nav-link').forEach((link) => {
+      link.addEventListener('click', () => sidebar.classList.remove('open'));
+    });
+
+    // Active nav link on scroll
+    const sections = Array.from(document.querySelectorAll('header[id], section[id]'));
+    const navLinks = Array.from(document.querySelectorAll('.nav-link'));
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            const id = entry.target.getAttribute('id');
+            navLinks.forEach((a) => a.classList.toggle('active', a.getAttribute('href') === '#' + id));
+          }
+        });
+      },
+      { rootMargin: '-20% 0px -65% 0px' }
+    );
+    sections.forEach((s) => observer.observe(s));
+
+    // Copy buttons for code blocks
+    document.querySelectorAll('.copy-btn').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const code = btn.parentElement.querySelector('pre code').innerText;
+        try {
+          await navigator.clipboard.writeText(code);
+          const orig = btn.textContent;
+          btn.textContent = 'Copied!';
+          setTimeout(() => (btn.textContent = orig), 1400);
+        } catch {
+          btn.textContent = 'Select & copy';
+        }
+      });
+    });
+  </script>
+</body>
+
+</html>

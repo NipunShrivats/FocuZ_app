@@ -6,6 +6,7 @@ import type { LockRule } from '../bridge/types';
 const KEYS = {
   ACTIVE_LOCKS: 'focuz.activeLocks',
   STRICT_MODE_DEFAULT: 'focuz.strictModeDefault',
+  USER_NAME: 'focuz.userName',
 } as const;
 
 interface MinimalStore {
@@ -88,6 +89,14 @@ export function getStrictModeDefault(): boolean {
 
 export function setStrictModeDefault(enabled: boolean): void {
   storage.set(KEYS.STRICT_MODE_DEFAULT, enabled);
+}
+
+export function getUserName(): string {
+  return (storage.getString(KEYS.USER_NAME) ?? '').trim();
+}
+
+export function setUserName(name: string): void {
+  storage.set(KEYS.USER_NAME, name.trim());
 }
 
 /**

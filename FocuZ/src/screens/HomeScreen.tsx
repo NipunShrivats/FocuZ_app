@@ -1,7 +1,7 @@
-import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import React, { useCallback, useEffect, useState } from 'react';
 import { Alert, FlatList, LayoutAnimation, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Svg, { Path } from 'react-native-svg';
 
 import {
   AppBlockerBridge,
@@ -10,14 +10,36 @@ import {
 } from '../bridge/AppBlockerBridge';
 import { FocuZLogo } from '../components/FocuZLogo';
 import { LockCard } from '../components/LockCard';
-import { getStoredLocks, removeStoredLock, setStoredLocks } from '../storage/lockStore';
-import type { RootStackParamList } from '../App';
+import { TypewriterText } from '../components/TypewriterText';
+import {
+  getStoredLocks,
+  getUserName,
+  removeStoredLock,
+  setStoredLocks,
+} from '../storage/lockStore';
 
-type Props = NativeStackScreenProps<RootStackParamList, 'Home'>;
+interface HomeScreenProps {
+  onOpenAppPicker: () => void;
+  isFocused: boolean;
+}
 
-export function HomeScreen({ navigation }: Props) {
+function PlusIcon() {
+  return (
+    <Svg width={20} height={20} viewBox="0 0 24 24" fill="none">
+      <Path
+        d="M12 5V19M5 12H19"
+        stroke="#111827"
+        strokeWidth={2.2}
+        strokeLinecap="round"
+      />
+    </Svg>
+  );
+}
+
+export function HomeScreen({ onOpenAppPicker, isFocused }: HomeScreenProps) {
   const insets = useSafeAreaInsets();
   const [locks, setLocks] = useState<LockRule[]>(() => getStoredLocks());
+  const [userName, setUserNameState] = useState<string>(() => getUserName());
   const [, setTick] = useState(0);
 
   const refreshLocks = useCallback(async () => {
@@ -37,11 +59,11 @@ export function HomeScreen({ navigation }: Props) {
   }, []);
 
   useEffect(() => {
-    const unsubscribe = navigation.addListener('focus', () => {
+    if (isFocused) {
+      setUserNameState(getUserName());
       void refreshLocks();
-    });
-    return unsubscribe;
-  }, [navigation, refreshLocks]);
+    }
+  }, [isFocused, refreshLocks]);
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -62,13 +84,16 @@ export function HomeScreen({ navigation }: Props) {
     }
   }, []);
 
+  const hasLocks = locks.length > 0;
+  const bottomBarSpace = Math.max(insets.bottom, 14) + 92;
+
   return (
     <View
       style={[
         styles.container,
         {
           paddingTop: insets.top + 16,
-          paddingBottom: Math.max(insets.bottom, 24),
+          paddingBottom: bottomBarSpace,
         },
       ]}
     >
@@ -78,12 +103,23 @@ export function HomeScreen({ navigation }: Props) {
           <View>
             <Text style={styles.title}>FocuZ</Text>
             <Text style={styles.subtitle}>
-              {locks.length > 0
+              {hasLocks
                 ? `${locks.length} active lock${locks.length === 1 ? '' : 's'} today`
                 : 'No apps blocked right now'}
             </Text>
           </View>
         </View>
+
+        {hasLocks ? (
+          <Pressable
+            style={({ pressed }) => [styles.addButton, pressed && styles.addButtonPressed]}
+            onPress={onOpenAppPicker}
+            accessibilityRole="button"
+            accessibilityLabel="Add app to lock"
+          >
+            <PlusIcon />
+          </Pressable>
+        ) : null}
       </View>
 
       {!isNativeBridgeAvailable ? (
@@ -94,30 +130,25 @@ export function HomeScreen({ navigation }: Props) {
         </View>
       ) : null}
 
-      <FlatList
-        data={locks}
-        keyExtractor={(item) => item.targetId}
-        contentContainerStyle={locks.length === 0 ? styles.emptyContainer : styles.list}
-        renderItem={({ item }) => <LockCard rule={item} onUnlock={handleUnlock} />}
-        ListEmptyComponent={
-          <Text style={styles.emptyText}>Tap &ldquo;Quick Lock&rdquo; to pick apps to block for today.</Text>
-        }
-      />
-
-      <View style={styles.actions}>
-        <Pressable
-          style={({ pressed }) => [styles.primaryButton, pressed && styles.buttonPressed]}
-          onPress={() => navigation.navigate('AppPicker')}
-        >
-          <Text style={styles.primaryButtonText}>Quick Lock</Text>
-        </Pressable>
-        <Pressable
-          style={({ pressed }) => [styles.secondaryButton, pressed && styles.buttonPressed]}
-          onPress={() => navigation.navigate('Permissions')}
-        >
-          <Text style={styles.secondaryButtonText}>Permissions</Text>
-        </Pressable>
-      </View>
+      {hasLocks ? (
+        <FlatList
+          data={locks}
+          keyExtractor={(item) => item.targetId}
+          contentContainerStyle={styles.list}
+          renderItem={({ item }) => <LockCard rule={item} onUnlock={handleUnlock} />}
+        />
+      ) : (
+        <View style={styles.emptyCenter}>
+          <TypewriterText text={userName ? `Welcome ${userName}` : 'Welcome'} />
+          <Text style={styles.emptyText}>Block distracting apps for today.</Text>
+          <Pressable
+            style={({ pressed }) => [styles.startButton, pressed && styles.buttonPressed]}
+            onPress={onOpenAppPicker}
+          >
+            <Text style={styles.startButtonText}>Start FocuZ</Text>
+          </Pressable>
+        </View>
+      )}
     </View>
   );
 }
@@ -127,10 +158,11 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#F9FAFB',
     paddingHorizontal: 16,
-    paddingTop: 16,
-    paddingBottom: 24,
   },
   header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
     marginBottom: 16,
   },
   brandRow: {
@@ -148,6 +180,20 @@ const styles = StyleSheet.create({
     color: '#6B7280',
     marginTop: 4,
   },
+  addButton: {
+    width: 38,
+    height: 38,
+    borderRadius: 12,
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  addButtonPressed: {
+    transform: [{ scale: 0.93 }],
+    backgroundColor: '#F3F4F6',
+  },
   notice: {
     backgroundColor: '#FEF3C7',
     borderRadius: 12,
@@ -162,50 +208,34 @@ const styles = StyleSheet.create({
   list: {
     paddingBottom: 16,
   },
-  emptyContainer: {
-    flexGrow: 1,
+  emptyCenter: {
+    flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
     paddingHorizontal: 24,
+    gap: 18,
   },
   emptyText: {
     fontSize: 15,
     color: '#6B7280',
     textAlign: 'center',
   },
-  actions: {
-    flexDirection: 'row',
-    gap: 10,
-    paddingTop: 8,
-  },
-  primaryButton: {
-    flex: 2,
-    backgroundColor: '#111827',
-    borderRadius: 12,
+  startButton: {
+    backgroundColor: '#000000',
+    borderRadius: 14,
     paddingVertical: 14,
+    paddingHorizontal: 32,
     alignItems: 'center',
+    justifyContent: 'center',
   },
-  primaryButtonText: {
+  startButtonText: {
     color: '#FFFFFF',
-    fontSize: 15,
-    fontWeight: '600',
-  },
-  secondaryButton: {
-    flex: 1,
-    backgroundColor: '#FFFFFF',
-    borderRadius: 12,
-    paddingVertical: 14,
-    alignItems: 'center',
-    borderWidth: 1,
-    borderColor: '#D1D5DB',
-  },
-  secondaryButtonText: {
-    color: '#111827',
-    fontSize: 15,
-    fontWeight: '600',
+    fontSize: 15.5,
+    fontWeight: '700',
+    letterSpacing: 0.2,
   },
   buttonPressed: {
-    transform: [{ scale: 0.97 }],
+    transform: [{ scale: 0.96 }],
     opacity: 0.9,
   },
 });

@@ -24,12 +24,12 @@ import {
   AppBlockerBridge,
   isNativeBridgeAvailable,
   type AppInfo,
+  type LockRule,
 } from '../bridge/AppBlockerBridge';
 import { FocuZLogo } from '../components/FocuZLogo';
 import {
   capDurationToEndOfDay,
-  getStrictModeDefault,
-  setStrictModeDefault,
+  getStoredLocks,
   upsertStoredLock,
 } from '../storage/lockStore';
 import type { RootStackParamList } from '../App';
@@ -81,12 +81,29 @@ function formatDurationSummary(durationMs: number): string {
   return `${minutes}m`;
 }
 
+function formatRemainingCountdown(unlockAt: number, now = Date.now()): string {
+  const remainingMs = Math.max(0, unlockAt - now);
+  const totalSeconds = Math.floor(remainingMs / 1000);
+  const hours = Math.floor(totalSeconds / 3600);
+  const minutes = Math.floor((totalSeconds % 3600) / 60);
+  const seconds = totalSeconds % 60;
+  const pad = (n: number) => String(n).padStart(2, '0');
+  if (hours > 0) {
+    return `${pad(hours)}:${pad(minutes)}:${pad(seconds)}`;
+  }
+  return `${pad(minutes)}:${pad(seconds)}`;
+}
+
 export function AppPickerScreen({ navigation }: Props) {
   const insets = useSafeAreaInsets();
   const [apps, setApps] = useState<AppInfo[]>([]);
+  const [activeLocks, setActiveLocks] = useState<LockRule[]>(() =>
+    getStoredLocks().filter((lock) => lock.unlockAt > Date.now())
+  );
+  const [nowMs, setNowMs] = useState(() => Date.now());
   const [searchQuery, setSearchQuery] = useState('');
   const [loading, setLoading] = useState(Platform.OS === 'android' && isNativeBridgeAvailable);
-  const [strictMode, setStrictMode] = useState(() => getStrictModeDefault());
+  const [strictMode, setStrictMode] = useState(false);
 
   const [selectedApp, setSelectedApp] = useState<AppInfo | null>(null);
   const [renderedApp, setRenderedApp] = useState<AppInfo | null>(null);
@@ -226,6 +243,52 @@ export function AppPickerScreen({ navigation }: Props) {
     };
   }, [listFade]);
 
+  useEffect(() => {
+    const loadLocks = async () => {
+      const now = Date.now();
+      if (!isNativeBridgeAvailable) {
+        setActiveLocks(getStoredLocks().filter((lock) => lock.unlockAt > now));
+        return;
+      }
+      try {
+        const list = await AppBlockerBridge.getActiveLocks();
+        setActiveLocks(list.filter((lock) => lock.unlockAt > now));
+      } catch {
+        setActiveLocks(getStoredLocks().filter((lock) => lock.unlockAt > now));
+      }
+    };
+    void loadLocks();
+    const unsub = navigation.addListener('focus', () => {
+      void loadLocks();
+    });
+    const timer = setInterval(() => {
+      const current = Date.now();
+      setNowMs(current);
+      setActiveLocks((prev) => {
+        const next = prev.filter((lock) => lock.unlockAt > current);
+        if (next.length !== prev.length) {
+          LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+          return next;
+        }
+        return prev;
+      });
+    }, 1000);
+    return () => {
+      unsub();
+      clearInterval(timer);
+    };
+  }, [navigation]);
+
+  const activeLockMap = useMemo(() => {
+    const map = new Map<string, LockRule>();
+    for (const rule of activeLocks) {
+      if (rule.unlockAt > nowMs) {
+        map.set(rule.targetId, rule);
+      }
+    }
+    return map;
+  }, [activeLocks, nowMs]);
+
   const filteredApps = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
     if (!query) {
@@ -238,7 +301,6 @@ export function AppPickerScreen({ navigation }: Props) {
 
   const handleToggleStrict = useCallback((value: boolean) => {
     setStrictMode(value);
-    setStrictModeDefault(value);
   }, []);
 
   const openDurationPicker = useCallback((app: AppInfo) => {
@@ -247,7 +309,9 @@ export function AppPickerScreen({ navigation }: Props) {
     setSelectedPresetId('30m');
     setCustomHours('');
     setCustomMinutes('');
-  }, []);
+    setStrictMode(false);
+    thumbX.setValue(0);
+  }, [thumbX]);
 
   const closeDurationPicker = useCallback(() => {
     Keyboard.dismiss();
@@ -264,10 +328,27 @@ export function AppPickerScreen({ navigation }: Props) {
   const handleCustomChange = useCallback((field: 'hours' | 'minutes', value: string) => {
     const digitsOnly = value.replace(/[^0-9]/g, '');
     setSelectedPresetId('custom');
+
+    if (digitsOnly === '') {
+      if (field === 'hours') {
+        setCustomHours('');
+      } else {
+        setCustomMinutes('');
+      }
+      return;
+    }
+
+    const parsed = Number.parseInt(digitsOnly, 10);
     if (field === 'hours') {
-      setCustomHours(digitsOnly);
+      if (parsed > 24) {
+        return;
+      }
+      setCustomHours(String(parsed));
     } else {
-      setCustomMinutes(digitsOnly);
+      if (parsed > 60) {
+        return;
+      }
+      setCustomMinutes(String(parsed));
     }
   }, []);
 
@@ -326,23 +407,38 @@ export function AppPickerScreen({ navigation }: Props) {
       return;
     }
 
+    const existingLock = activeLockMap.get(selectedApp.id);
+    const effectiveStrict = existingLock ? existingLock.strictMode || strictMode : strictMode;
+    // Extending builds on top of the current remaining lock duration, capped at 23:59:59.
+    const totalDurationFromNow = existingLock
+      ? capDurationToEndOfDay(Math.max(0, existingLock.unlockAt - now) + durationMs, now)
+      : durationMs;
+
+    if (totalDurationFromNow <= 0) {
+      Alert.alert(
+        'Invalid duration',
+        'Daily locks are capped at 23:59:59 today.'
+      );
+      return;
+    }
+
     try {
       if (isNativeBridgeAvailable) {
-        await AppBlockerBridge.lockApp(selectedApp.id, durationMs, strictMode);
+        await AppBlockerBridge.lockApp(selectedApp.id, totalDurationFromNow, effectiveStrict);
       }
       upsertStoredLock({
         targetId: selectedApp.id,
         appName: selectedApp.name,
-        lockedAt: now,
-        unlockAt: now + durationMs,
-        strictMode,
+        lockedAt: existingLock ? existingLock.lockedAt : now,
+        unlockAt: now + totalDurationFromNow,
+        strictMode: effectiveStrict,
       });
       setSelectedApp(null);
       navigation.goBack();
     } catch (error) {
       Alert.alert('Unable to lock app', String(error));
     }
-  }, [customHours, customMinutes, navigation, selectedApp, selectedPresetId, strictMode]);
+  }, [activeLockMap, customHours, customMinutes, navigation, selectedApp, selectedPresetId, strictMode]);
 
   const handleOpenIosPicker = useCallback(async () => {
     try {
@@ -356,7 +452,13 @@ export function AppPickerScreen({ navigation }: Props) {
     }
   }, [openDurationPicker]);
 
-  const previewUnlockAt = Date.now() + computedDurationMs;
+  const renderedExistingLock = renderedApp ? activeLockMap.get(renderedApp.id) : undefined;
+  const effectivePreviewDurationMs = renderedExistingLock
+    ? capDurationToEndOfDay(
+        Math.max(0, renderedExistingLock.unlockAt - Date.now()) + computedDurationMs
+      )
+    : computedDurationMs;
+  const previewUnlockAt = Date.now() + effectivePreviewDurationMs;
 
   return (
     <View style={styles.container}>
@@ -402,41 +504,58 @@ export function AppPickerScreen({ navigation }: Props) {
         <Animated.View style={[styles.listWrap, { opacity: listFade }]}>
           <FlatList
             data={filteredApps}
+            extraData={nowMs}
             keyExtractor={(item) => item.id}
             keyboardShouldPersistTaps="handled"
             initialNumToRender={16}
             windowSize={7}
             removeClippedSubviews={Platform.OS === 'android'}
             contentContainerStyle={{ paddingBottom: Math.max(insets.bottom, 16) + 16 }}
-            renderItem={({ item }) => (
-              <Pressable
-                style={({ pressed }) => [styles.appRow, pressed && styles.rowPressed]}
-                onPress={() => openDurationPicker(item)}
-              >
-                {item.iconUri ? (
-                  <Image
-                    source={{ uri: item.iconUri }}
-                    style={styles.appIcon}
-                    resizeMode="cover"
-                  />
-                ) : (
-                  <View style={styles.appIconFallback}>
-                    <Text style={styles.appIconLetter}>
-                      {item.name.charAt(0).toUpperCase()}
+            renderItem={({ item }) => {
+              const lockRule = activeLockMap.get(item.id);
+              const isLocked = lockRule !== undefined;
+              return (
+                <Pressable
+                  style={({ pressed }) => [
+                    styles.appRow,
+                    isLocked && styles.appRowLocked,
+                    pressed && (isLocked ? styles.rowLockedPressed : styles.rowPressed),
+                  ]}
+                  onPress={() => openDurationPicker(item)}
+                >
+                  {item.iconUri ? (
+                    <Image
+                      source={{ uri: item.iconUri }}
+                      style={styles.appIcon}
+                      resizeMode="cover"
+                    />
+                  ) : (
+                    <View style={[styles.appIconFallback, isLocked && styles.appIconFallbackLocked]}>
+                      <Text style={styles.appIconLetter}>
+                        {item.name.charAt(0).toUpperCase()}
+                      </Text>
+                    </View>
+                  )}
+                  <View style={styles.appTextContainer}>
+                    <Text style={styles.appName} numberOfLines={1}>
+                      {item.name}
                     </Text>
+                    {isLocked ? (
+                      <Text style={styles.appLockedMeta} numberOfLines={1}>
+                        Locked for - {formatRemainingCountdown(lockRule.unlockAt, nowMs)}
+                      </Text>
+                    ) : (
+                      <Text style={styles.appId} numberOfLines={1}>
+                        {item.id}
+                      </Text>
+                    )}
                   </View>
-                )}
-                <View style={styles.appTextContainer}>
-                  <Text style={styles.appName} numberOfLines={1}>
-                    {item.name}
+                  <Text style={isLocked ? styles.extendAction : styles.lockAction}>
+                    {isLocked ? 'Extend' : 'Select'}
                   </Text>
-                  <Text style={styles.appId} numberOfLines={1}>
-                    {item.id}
-                  </Text>
-                </View>
-                <Text style={styles.lockAction}>Select</Text>
-              </Pressable>
-            )}
+                </Pressable>
+              );
+            }}
             ListEmptyComponent={
               <Text style={styles.emptyText}>
                 {searchQuery.trim()
@@ -463,33 +582,50 @@ export function AppPickerScreen({ navigation }: Props) {
               styles.sheet,
               keyboardVisible
                 ? styles.sheetFloatingTop
-                : [styles.sheetDockedBottom, { paddingBottom: Math.max(insets.bottom, 14) + 10 }],
+                : [styles.sheetDockedBottom, { paddingBottom: Math.max(insets.bottom, 16) + 14 }],
               {
                 transform: [{ translateY: sheetTranslateY }, { scale: sheetScale }],
               },
             ]}
           >
+            {!keyboardVisible ? <View style={styles.sheetHandle} /> : null}
             <ScrollView
               style={styles.sheetScroll}
+              contentContainerStyle={!keyboardVisible ? styles.sheetScrollSpacious : undefined}
               bounces={false}
               keyboardShouldPersistTaps="handled"
               showsVerticalScrollIndicator={false}
             >
-              <View style={styles.modalHeaderRow}>
+              <View style={[styles.modalHeaderRow, !keyboardVisible && styles.modalHeaderSpacious]}>
                 {renderedApp.iconUri ? (
                   <Image
                     source={{ uri: renderedApp.iconUri }}
-                    style={styles.modalAppIcon}
+                    style={!keyboardVisible ? styles.modalAppIconLarge : styles.modalAppIcon}
                     resizeMode="cover"
                   />
                 ) : (
-                  <FocuZLogo size={24} variant="dark" />
+                  <FocuZLogo size={!keyboardVisible ? 36 : 24} variant="dark" />
                 )}
-                <Text style={styles.modalTitle} numberOfLines={1}>
-                  Block {renderedApp.name}
-                </Text>
+                <View style={styles.modalHeaderTextWrap}>
+                  <Text style={[styles.modalTitle, !keyboardVisible && styles.modalTitleLarge]} numberOfLines={1}>
+                    {renderedExistingLock ? `Extend ${renderedApp.name}` : `Block ${renderedApp.name}`}
+                  </Text>
+                  {!keyboardVisible ? (
+                    <Text style={styles.modalSubtitleInline}>
+                      {renderedExistingLock
+                        ? `Currently locked for - ${formatRemainingCountdown(renderedExistingLock.unlockAt)}`
+                        : 'How long do you want to block this app?'}
+                    </Text>
+                  ) : null}
+                </View>
               </View>
-              <Text style={styles.modalSubtitle}>How long do you want to block this app?</Text>
+              {keyboardVisible ? (
+                <Text style={styles.modalSubtitle}>
+                  {renderedExistingLock
+                    ? `Add extra time (currently ${formatRemainingCountdown(renderedExistingLock.unlockAt)} left)`
+                    : 'How long do you want to block this app?'}
+                </Text>
+              ) : null}
 
               <View style={styles.presetGrid}>
                 {DURATION_PRESETS.map((preset) => {
@@ -512,7 +648,10 @@ export function AppPickerScreen({ navigation }: Props) {
                 })}
               </View>
 
-              <Text style={styles.customLabel}>Custom duration</Text>
+              <Text style={styles.customLabel}>
+                Custom duration{' '}
+                <Text style={styles.customMaxHint}>· max 24h / 60m</Text>
+              </Text>
               <View style={styles.customRow}>
                 <View style={styles.customField}>
                   <TextInput
@@ -541,7 +680,7 @@ export function AppPickerScreen({ navigation }: Props) {
                     onSubmitEditing={Keyboard.dismiss}
                     placeholder="0"
                     placeholderTextColor="#9CA3AF"
-                    maxLength={3}
+                    maxLength={2}
                     value={customMinutes}
                     onChangeText={(value) => handleCustomChange('minutes', value)}
                   />
@@ -579,7 +718,9 @@ export function AppPickerScreen({ navigation }: Props) {
 
               <Text style={styles.summaryText}>
                 {computedDurationMs > 0
-                  ? `Blocked for ${formatDurationSummary(computedDurationMs)} (until ${formatUnlockClock(previewUnlockAt)})`
+                  ? renderedExistingLock
+                    ? `Extended until ${formatUnlockClock(previewUnlockAt)} (${formatDurationSummary(effectivePreviewDurationMs)} total)`
+                    : `Blocked for ${formatDurationSummary(computedDurationMs)} (until ${formatUnlockClock(previewUnlockAt)})`
                   : 'Pick a preset or enter at least 1 minute.'}
               </Text>
             </ScrollView>
@@ -607,8 +748,12 @@ export function AppPickerScreen({ navigation }: Props) {
               >
                 <Text style={styles.primaryButtonText}>
                   {computedDurationMs > 0
-                    ? `Lock ${formatDurationSummary(computedDurationMs)}`
-                    : 'Lock App'}
+                    ? renderedExistingLock
+                      ? `Extend +${formatDurationSummary(computedDurationMs)}`
+                      : `Lock ${formatDurationSummary(computedDurationMs)}`
+                    : renderedExistingLock
+                      ? 'Extend Lock'
+                      : 'Lock App'}
                 </Text>
               </Pressable>
             </View>
@@ -684,6 +829,11 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#E5E7EB',
   },
+  appRowLocked: {
+    backgroundColor: '#FFF7ED',
+    borderColor: '#FF8A00',
+    borderWidth: 1.5,
+  },
   appIcon: {
     width: 40,
     height: 40,
@@ -700,6 +850,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  appIconFallbackLocked: {
+    backgroundColor: '#FF8A00',
+  },
   appIconLetter: {
     color: '#FFFFFF',
     fontSize: 16,
@@ -715,6 +868,10 @@ const styles = StyleSheet.create({
     transform: [{ scale: 0.985 }],
     backgroundColor: '#F3F4F6',
   },
+  rowLockedPressed: {
+    transform: [{ scale: 0.985 }],
+    backgroundColor: '#FFEDD5',
+  },
   appTextContainer: {
     flex: 1,
     marginRight: 12,
@@ -729,10 +886,21 @@ const styles = StyleSheet.create({
     color: '#6B7280',
     marginTop: 2,
   },
+  appLockedMeta: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: '#C2410C',
+    marginTop: 2,
+  },
   lockAction: {
     fontSize: 13,
     fontWeight: '600',
     color: '#111827',
+  },
+  extendAction: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: '#EA580C',
   },
   overlayBackdrop: {
     position: 'absolute',
@@ -764,9 +932,19 @@ const styles = StyleSheet.create({
     paddingTop: 14,
   },
   sheetDockedBottom: {
-    borderTopLeftRadius: 20,
-    borderTopRightRadius: 20,
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
+    minHeight: '52%',
     maxHeight: '85%',
+    paddingTop: 10,
+  },
+  sheetHandle: {
+    alignSelf: 'center',
+    width: 40,
+    height: 4,
+    borderRadius: 999,
+    backgroundColor: '#D1D5DB',
+    marginBottom: 14,
   },
   sheetFloatingTop: {
     borderRadius: 18,
@@ -776,16 +954,41 @@ const styles = StyleSheet.create({
   sheetScroll: {
     flexShrink: 1,
   },
+  sheetScrollSpacious: {
+    flexGrow: 1,
+    justifyContent: 'space-between',
+    paddingBottom: 8,
+  },
   modalHeaderRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
   },
-  modalTitle: {
+  modalHeaderSpacious: {
+    gap: 12,
+    marginBottom: 12,
+  },
+  modalHeaderTextWrap: {
     flex: 1,
+  },
+  modalAppIconLarge: {
+    width: 40,
+    height: 40,
+    borderRadius: 10,
+    backgroundColor: '#F3F4F6',
+  },
+  modalTitle: {
     fontSize: 18,
     fontWeight: '700',
     color: '#111827',
+  },
+  modalTitleLarge: {
+    fontSize: 21,
+  },
+  modalSubtitleInline: {
+    fontSize: 13.5,
+    color: '#6B7280',
+    marginTop: 2,
   },
   modalSubtitle: {
     fontSize: 13,
@@ -827,6 +1030,11 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: '#374151',
     marginBottom: 6,
+  },
+  customMaxHint: {
+    fontSize: 11,
+    fontWeight: '500',
+    color: '#6B7280',
   },
   customRow: {
     flexDirection: 'row',
