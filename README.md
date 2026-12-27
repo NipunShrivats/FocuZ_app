@@ -9,10 +9,12 @@ A lightweight, distraction-free daily app blocker for Android built with React N
 | Field | Value |
 | :--- | :--- |
 | **Version** | **V1.2 (`1.2.0`, `versionCode 2`)** |
-| **Release Date** | December 26, 2026 |
+| **Package ID** | `com.nipun.focus` |
+| **Release Date** | December 27, 2026 |
 | **Android APK** | [`apk/Focus_V1.2.apk`](apk/Focus_V1.2.apk) (41 MB, `arm64-v8a` + `armeabi-v7a`) |
-| **Release Notes** | [`docs/app_release_notes_V1.2.html`](docs/app_release_notes_V1.2.html) |
-| **Developer Guide** | [`docs/developer_guide.html`](docs/developer_guide.html) |
+| **Documentation Portal** | [focus-docs-delta.vercel.app](https://focus-docs-delta.vercel.app/) |
+| **Release Notes** | [View Live](https://focus-docs-delta.vercel.app/app_release_notes_V1.2.html) · [`docs/app_release_notes_V1.2.html`](docs/app_release_notes_V1.2.html) |
+| **Developer Guide** | [View Live](https://focus-docs-delta.vercel.app/developer_guide.html) · [`docs/developer_guide.html`](docs/developer_guide.html) |
 | **Platform** | Android 7.0+ (API 24–36/37) |
 
 > **Updating Releases:** Always update the **Latest Version** table above and the **Version History** table below whenever a new APK is added to `apk/`.
@@ -23,7 +25,7 @@ A lightweight, distraction-free daily app blocker for Android built with React N
 
 | Version | Date | Highlights | APK | Notes |
 | :--- | :--- | :--- | :--- | :--- |
-| **V1.2** (`1.2.0`) | Dec 26, 2026 | 4-tab curved floating bottom bar (`Home · Groups · More · Settings`), Focus Groups (max 5, one-tap bundle locking), guided onboarding (`Permissions → Nick name → Home`), tappable permission cards, typewriter greeting, orange locked-app highlights with `Extend`, Dark & Light mode, `InboxStyle` countdown notification bar, opt-in Device Admin Uninstall Protection, Contact Developer overlay | [`apk/Focus_V1.2.apk`](apk/Focus_V1.2.apk) | [`V1.2 Notes`](docs/app_release_notes_V1.2.html) |
+| **V1.2** (`1.2.0`) | Dec 27, 2026 | Rebranded to **Focus** (`com.nipun.focus`) with new padlock logo kit, 4-tab curved floating bottom bar (`Home · Groups · More · Settings`), Focus Groups (max 5, one-tap bundle locking), guided onboarding (`Permissions → Nick name → Home`), tappable permission cards, typewriter greeting, orange locked-app highlights with `Extend`, Dark & Light mode, `InboxStyle` countdown notification bar, opt-in Device Admin Uninstall Protection, Contact Developer overlay | [`apk/Focus_V1.2.apk`](apk/Focus_V1.2.apk) | [V1.2 Notes](https://focus-docs-delta.vercel.app/app_release_notes_V1.2.html) |
 
 ---
 
