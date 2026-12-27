@@ -19,7 +19,7 @@ A lightweight, distraction-free daily app blocker for Android built with React N
   </tr>
 </table>
 
-See the full walkthrough and all 16 app screenshots in the [live Release Notes V1.2](https://focus-docs-delta.vercel.app/app_release_notes_V1.2.html) (or browse the [Documentation Portal](https://focus-docs-delta.vercel.app/)).
+See the full walkthrough and all 18 app screenshots in the [live Release Notes](https://focus-docs-delta.vercel.app/app_release_notes.html) (or browse the [Documentation Portal](https://focus-docs-delta.vercel.app/)).
 
 ---
 
@@ -27,12 +27,12 @@ See the full walkthrough and all 16 app screenshots in the [live Release Notes V
 
 | Field | Value |
 | :--- | :--- |
-| **Version** | **V1.2 (`1.2.0`, `versionCode 2`)** |
+| **Version** | **V1.3 (`1.3.0`, `versionCode 3`)** |
 | **Package ID** | `com.nipun.focus` |
 | **Release Date** | December 27, 2026 |
-| **Android APK** | [`apk/Focus_V1.2.apk`](apk/Focus_V1.2.apk) (41 MB, `arm64-v8a` + `armeabi-v7a`) |
+| **Android APK** | [`apk/Focus_V1.3.apk`](apk/Focus_V1.3.apk) (85 MB, `arm64-v8a`, `armeabi-v7a`, `x86`, `x86_64`) |
 | **Documentation Portal** | [focus-docs-delta.vercel.app](https://focus-docs-delta.vercel.app/) |
-| **Release Notes** | [View Live](https://focus-docs-delta.vercel.app/app_release_notes_V1.2.html) · [`docs/app_release_notes_V1.2.html`](docs/app_release_notes_V1.2.html) |
+| **Release Notes** | [View Live](https://focus-docs-delta.vercel.app/app_release_notes.html) · [`docs/app_release_notes.html`](docs/app_release_notes.html) |
 | **Developer Guide** | [View Live](https://focus-docs-delta.vercel.app/developer_guide.html) · [`docs/developer_guide.html`](docs/developer_guide.html) |
 | **Platform** | Android 7.0+ (API 24–36/37) |
 
@@ -44,7 +44,8 @@ See the full walkthrough and all 16 app screenshots in the [live Release Notes V
 
 | Version | Date | Highlights | APK | Notes |
 | :--- | :--- | :--- | :--- | :--- |
-| **V1.2** (`1.2.0`) | Dec 27, 2026 | Rebranded to **Focus** (`com.nipun.focus`) with new padlock logo kit, 4-tab curved floating bottom bar (`Home · Groups · More · Settings`), Focus Groups (max 5, one-tap bundle locking), guided onboarding (`Permissions → Nick name → Home`), tappable permission cards, typewriter greeting, orange locked-app highlights with `Extend`, Dark & Light mode, `InboxStyle` countdown notification bar, opt-in Device Admin Uninstall Protection, Contact Developer overlay | [`apk/Focus_V1.2.apk`](apk/Focus_V1.2.apk) | [V1.2 Notes](https://focus-docs-delta.vercel.app/app_release_notes_V1.2.html) |
+| **V1.3** (`1.3.0`) | Dec 27, 2026 | Added customizable Haptics (`expo-haptics` + native full-strength Android `HapticPlayer.kt`) with 3 types (`Short` 500ms, `Long` 1000ms, `Extra long` 1000ms × 2), per-occasion toggles (locking, 10s before unlock in foreground & background, unlocking), live test button, and a redesigned Settings hub with 6 clean category bars opening dedicated pages | [`apk/Focus_V1.3.apk`](apk/Focus_V1.3.apk) | [V1.3 Notes](https://focus-docs-delta.vercel.app/app_release_notes.html) |
+| **V1.2** (`1.2.0`) | Dec 27, 2026 | Rebranded to **Focus** (`com.nipun.focus`) with new padlock logo kit, 4-tab curved floating bottom bar (`Home · Groups · More · Settings`), Focus Groups (max 5, one-tap bundle locking), guided onboarding (`Permissions → Nick name → Home`), tappable permission cards, typewriter greeting, orange locked-app highlights with `Extend`, Dark & Light mode, `InboxStyle` countdown notification bar, opt-in Device Admin Uninstall Protection, Contact Developer overlay | [`apk/Focus_V1.2.apk`](apk/Focus_V1.2.apk) | [Notes](https://focus-docs-delta.vercel.app/app_release_notes.html#release-notes-v12) |
 
 ---
 
@@ -62,7 +63,7 @@ See the full walkthrough and all 16 app screenshots in the [live Release Notes V
 
 ## How to Install on Android
 
-1. Download [`apk/Focus_V1.2.apk`](apk/Focus_V1.2.apk) on your phone.
+1. Download [`apk/Focus_V1.3.apk`](apk/Focus_V1.3.apk) on your phone.
 2. Tap the APK → allow **Install unknown apps** if prompted → tap **Install**.
 3. Open **Focus** and follow the first-time setup:
    - Grant **Usage Access** and **Display Over Other Apps** (and allow **Notifications** on Android 13+).

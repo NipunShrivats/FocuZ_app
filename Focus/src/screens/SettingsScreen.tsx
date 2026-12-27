@@ -195,7 +195,7 @@ export function SettingsScreen({ onOpenSettingsPage, isFocused }: SettingsScreen
     {
       route: 'SettingsAbout',
       title: 'About',
-      subtitle: 'Focus by Nipun · V1.2',
+      subtitle: 'Focus by Nipun · V1.3',
       icon: <InfoIcon color={colors.text} />,
     },
   ];

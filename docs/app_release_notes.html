@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Focus — App Release Notes V1.2</title>
+  <title>Focus — App Release Notes V1.3</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect x='2' y='2' width='96' height='96' rx='22' fill='%23000000' stroke='%2352525B' stroke-width='4'/%3E%3Cg transform='translate(25.2 19) scale(0.62)'%3E%3Cpath d='M20 47V25C20 13.954 28.954 5 40 5C51.046 5 60 13.954 60 25V47' stroke='%23FFFFFF' stroke-width='10' fill='none'/%3E%3Crect x='9' y='47' width='62' height='48' rx='11' ry='11' stroke='%23FFFFFF' stroke-width='10' fill='none'/%3E%3Crect x='35' y='60' width='10' height='22' rx='5' ry='5' fill='%23FFFFFF'/%3E%3C/g%3E%3C/svg%3E" />
   <link rel="apple-touch-icon" href="images/focus-launcher-icon.png" />
   <style>
@@ -985,14 +985,15 @@
         <img src="images/focus-launcher-icon.png" alt="Focus Logo" />
         <div>
           <div class="brand-title">Focus</div>
-          <div class="brand-sub">by Nipun · Release Notes V1.2</div>
+          <div class="brand-sub">by Nipun · Release Notes V1.3</div>
         </div>
       </a>
 
       <div class="nav-group">
-        <div class="nav-group-title">Release Notes V1.2</div>
+        <div class="nav-group-title">Release Notes V1.3</div>
         <a class="nav-link active" href="#overview">Overview</a>
-        <a class="nav-link" href="#release-notes-v12">What's New in V1.2</a>
+        <a class="nav-link" href="#release-notes-v13">What's New in V1.3</a>
+        <a class="nav-link" href="#release-notes-v12">V1.2 Highlights</a>
         <a class="nav-link" href="#features">Key Features</a>
         <a class="nav-link" href="#demo">Usage &amp; Walkthrough</a>
         <a class="nav-link" href="#screenshots">Complete Gallery</a>
@@ -1018,25 +1019,26 @@
           <div>
             <div class="hero-pill">
               <span class="dot"></span>
-              Standalone Android Release · V1.2 (build 2)
+              Standalone Android Release · V1.3 (build 3)
             </div>
-            <h1>Focus <span style="font-weight:500;font-size:28px;color:#a1a1aa;">V1.2</span></h1>
+            <h1>Focus <span style="font-weight:500;font-size:28px;color:#a1a1aa;">V1.3</span></h1>
             <p>
               A lightweight, distraction-free daily app blocker for Android. Lock individual apps or
-              entire Focus Groups for a chosen duration—or in Strict Mode with zero early unlocks—backed
-              by a full-screen padlock shield and an ongoing notification countdown.
+              entire Focus Groups with customizable haptic feedback, a 10-second-before-unlock
+              alert, a clean Settings hub, Strict Mode, a full-screen padlock shield, and an ongoing
+              notification countdown.
             </p>
             <div class="hero-badges">
-              <span class="badge">New Focus Brand &amp; Padlock Icon</span>
+              <span class="badge">Haptics &amp; 10s Unlock Alerts</span>
+              <span class="badge">Clean Settings Hub</span>
               <span class="badge">Focus Groups (Max 5)</span>
               <span class="badge">Light &amp; Dark Mode</span>
-              <span class="badge">Ongoing Timer Notification</span>
               <span class="badge">Uninstall Protection</span>
               <span class="badge">Android 7+ (API 24+)</span>
             </div>
             <div class="hero-cta">
-              <a class="btn btn-white" href="#demo">Explore Walkthrough</a>
-              <a class="btn btn-ghost" href="#screenshots">16 App Screenshots</a>
+              <a class="btn btn-white" href="#release-notes-v13">What's New in V1.3</a>
+              <a class="btn btn-ghost" href="#screenshots">18 App Screenshots</a>
             </div>
           </div>
           <div class="hero-art">
@@ -1047,10 +1049,82 @@
 
       <div class="container">
 
+        <!-- V1.3 Release Notes -->
+        <section class="doc-section" id="release-notes-v13">
+          <div class="section-eyebrow">What's New · Dec 27, 2026 · Version 1.3.0 (versionCode 3)</div>
+          <h2>Focus V1.3 Release Notes</h2>
+          <p class="lead">
+            Focus V1.3 introduces customizable haptic feedback with 10-second-before-unlock alerts
+            (both in the foreground and background) plus a cleaner, category-based Settings hub where
+            every setting opens on its own dedicated screen.
+          </p>
+
+          <div class="grid-2">
+            <div class="card">
+              <h4><span class="chip chip-green">New</span> Haptic Feedback &amp; 10s Unlock Alerts</h4>
+              <p>Feel crisp vibrations when <strong>locking an app</strong> (single apps, groups, or
+                extensions), <strong>10 seconds before unlock</strong> (works even when Focus is in
+                the background), and when <strong>manually unlocking</strong>. Toggle each occasion
+                individually or switch all haptics off.</p>
+            </div>
+            <div class="card">
+              <h4><span class="chip chip-green">New</span> 3 Vibration Types &amp; Live Test</h4>
+              <p>Choose between <strong>Short</strong> (<code>500ms</code> single buzz),
+                <strong>Long</strong> (<code>1000ms</code> sustained buzz), and
+                <strong>Extra long</strong> (<code>1000ms &times; 2</code> ring-style double buzz).
+                Tap any option or hit <strong>Test vibration</strong> to preview immediately.</p>
+            </div>
+            <div class="card">
+              <h4><span class="chip chip-green">New</span> Redesigned Settings Hub</h4>
+              <p>Replaced the long scrolling Settings list with 6 clean category bars—<strong>Appearance</strong>,
+                <strong>Haptics</strong>, <strong>Profile</strong>, <strong>System Access</strong>,
+                <strong>Focus Defaults</strong>, and <strong>About</strong>—each showing live status
+                and opening its own dedicated page.</p>
+            </div>
+            <div class="card">
+              <h4><span class="chip chip-green">Improved</span> Smart Alert Deduplication</h4>
+              <p>Apps locked together in a Focus Group trigger a single 10-second warning vibration
+                instead of buzzing repeatedly, and foreground/background handlers coordinate so
+                alerts never double-fire.</p>
+            </div>
+          </div>
+
+          <div class="demo-step" style="margin-top:24px;">
+            <div>
+              <span class="step-badge">V1.3 Highlight · Settings &amp; Haptics</span>
+              <h3>Clean Category Bars &amp; Dedicated Haptics Page</h3>
+              <p>
+                Tap any category bar in <strong>Settings</strong> to jump into a focused sub-page.
+                Live summaries stay visible at a glance—theme mode, haptic status &amp; type,
+                nickname, permissions badge (<strong>Ready</strong> / <strong>Setup</strong>),
+                defaults, and app version (<strong>V1.3</strong>).
+              </p>
+              <ul>
+                <li><strong>Haptics master toggle:</strong> quickly enable or mute all vibrations.</li>
+                <li><strong>Vibration type:</strong> <em>Short (500ms)</em>, <em>Long (1000ms)</em>,
+                  or <em>Extra long (1000ms &times; 2)</em> at full motor strength.</li>
+                <li><strong>Per-occasion switches:</strong> <em>When locking an app</em>,
+                  <em>10s before unlock</em>, and <em>When unlocking an app</em>.</li>
+              </ul>
+            </div>
+            <div class="demo-visual">
+              <div class="dual-phones">
+                <div class="phone-frame">
+                  <img src="images/screen-settings-v13.jpeg" alt="Focus V1.3 Settings hub with category bars" />
+                </div>
+                <div class="phone-frame">
+                  <img src="images/screen-haptics-v13.jpeg" alt="Focus V1.3 Haptics settings page" />
+                </div>
+              </div>
+              <div class="visual-caption">New V1.3 Settings hub (left) and dedicated Haptics screen (right)</div>
+            </div>
+          </div>
+        </section>
+
         <!-- V1.2 Release Notes -->
         <section class="doc-section" id="release-notes-v12">
-          <div class="section-eyebrow">What's New · Dec 27, 2026 · Version 1.2.0 (versionCode 2)</div>
-          <h2>Focus V1.2 Release Notes</h2>
+          <div class="section-eyebrow">Previous Release · Dec 27, 2026 · Version 1.2.0 (versionCode 2)</div>
+          <h2>Focus V1.2 Highlights</h2>
           <p class="lead">
             Focus V1.2 introduces a clean new identity with the minimalist padlock logo, a floating
             4-tab curved bottom bar, reusable Focus Groups (up to 5), Light &amp; Dark Mode, ongoing
@@ -1116,7 +1190,7 @@
             <div class="card">
               <h4><span class="chip chip-green">New</span> More Tab &amp; Updated Roadmap</h4>
               <p>Quick actions (<strong>Pick &amp; Lock Apps</strong>, <strong>Focus Groups</strong>, <strong>Check
-                  Permissions</strong>) plus a focused <strong>Coming Soon</strong> list: <em>Usage dashboard</em>,
+                  Permissions</strong>) plus a focused <strong>Coming Soon</strong> list: <em>Tamper protection</em>,
                 <em>Website blocking</em>, and <em>Quick Settings tile and widget</em>.</p>
             </div>
             <div class="card">
@@ -1174,6 +1248,11 @@
               <p>Crisp light mode and dark mode with inverted padlock logos and a lifted bottom bar.</p>
             </div>
             <div class="card">
+              <h4><span class="icon-box">&#128243;</span> Haptics &amp; 10s Alerts</h4>
+              <p>Customizable <strong>Short</strong>, <strong>Long</strong>, or <strong>Extra long</strong>
+                vibrations for locks, unlocks, and 10-second warnings—even in the background.</p>
+            </div>
+            <div class="card">
               <h4><span class="icon-box">&#8635;</span> Reboot Safe</h4>
               <p>Active locks stay saved and resume automatically after restarting your phone or updating.</p>
             </div>
@@ -1185,7 +1264,8 @@
           <div class="section-eyebrow">Step-by-Step Walkthrough</div>
           <h2>Usage &amp; Descriptive Demo</h2>
           <p class="lead">
-            Every screenshot below was captured directly from the live Focus V1.2 Android app.
+            Screenshots below were captured directly from the live Focus Android app (including
+            the refreshed V1.3 Settings hub and Haptics page).
           </p>
 
           <!-- Step 1: Onboarding -->
@@ -1355,18 +1435,19 @@
           <div class="demo-step reverse">
             <div>
               <span class="step-badge">Step 6 · More &amp; Settings</span>
-              <h3>Themes, Uninstall Protection &amp; Updates</h3>
+              <h3>Clean Settings Hub, Haptics &amp; More Tab</h3>
               <p>
                 The <strong>More</strong> tab collects quick shortcuts and the upcoming roadmap,
-                while <strong>Settings</strong> puts appearance, permissions, safety, and updates in one place.
+                while the V1.3 <strong>Settings</strong> hub organizes every preference into clean
+                category bars that open dedicated pages.
               </p>
               <ul>
-                <li><strong>Coming Soon:</strong> <em>Usage dashboard</em>, <em>Website blocking</em>, and <em>Quick
-                    Settings tile and widget</em>.</li>
-                <li><strong>Settings:</strong> switch <strong>Light / Dark</strong> theme, edit your <strong>Nick
-                    name</strong>, check <strong>Android Permissions</strong>, toggle opt-in <strong>Uninstall
-                    Protection</strong>, view defaults, open <strong>Check for Updates</strong> (GitHub), or tap
-                  <strong>Contact Developer</strong>.</li>
+                <li><strong>Coming Soon:</strong> <em>Tamper protection</em> (changing the phone clock no longer ends
+                    a lock), <em>Website blocking</em>, and <em>Quick Settings tile and widget</em>.</li>
+                <li><strong>Settings Hub:</strong> <strong>Appearance</strong> (Light/Dark), <strong>Haptics</strong>
+                  (Short / Long / Extra long + occasion toggles), <strong>Profile</strong>, <strong>System Access</strong>
+                  (Permissions &amp; Uninstall Protection), <strong>Focus Defaults</strong>, and <strong>About</strong>
+                  (GitHub updates &amp; Contact Developer).</li>
               </ul>
             </div>
             <div class="demo-visual">
@@ -1375,12 +1456,11 @@
                   <img src="images/screen-more.jpeg" alt="More tab with Quick Actions and Coming Soon" />
                 </div>
                 <div class="phone-frame">
-                  <img src="images/screen-settings-top.jpeg"
-                    alt="Settings screen with Theme and Uninstall Protection" />
+                  <img src="images/screen-settings-v13.jpeg"
+                    alt="V1.3 Settings hub with clean category bars" />
                 </div>
               </div>
-              <div class="visual-caption">More tab (left) and Settings with Theme, Permissions &amp; Uninstall
-                Protection (right)</div>
+              <div class="visual-caption">More tab (left) and V1.3 Settings hub with category bars (right)</div>
             </div>
           </div>
 
@@ -1427,8 +1507,18 @@
         <!-- Complete Gallery -->
         <section class="doc-section" id="screenshots">
           <div class="section-eyebrow">Visual Reference</div>
-          <h2>Complete V1.2 Screenshot Gallery &amp; Brand Assets</h2>
+          <h2>Complete Screenshot Gallery &amp; Brand Assets</h2>
           <div class="gallery-grid">
+            <div class="gallery-item">
+              <img src="images/screen-settings-v13.jpeg" alt="Settings hub V1.3" />
+              <strong>Settings Hub (V1.3)</strong>
+              <span>Clean bars · live status</span>
+            </div>
+            <div class="gallery-item">
+              <img src="images/screen-haptics-v13.jpeg" alt="Haptics settings V1.3" />
+              <strong>Haptics (V1.3)</strong>
+              <span>Short, Long &amp; Extra long</span>
+            </div>
             <div class="gallery-item">
               <img src="images/screen-permissions.jpeg" alt="Android Permissions onboarding" />
               <strong>Permissions</strong>
@@ -1575,8 +1665,8 @@
 
       <div class="container">
         <footer class="doc-footer">
-          <div><strong>Focus</strong> by Nipun · App Release Notes V1.2</div>
-          <div>Android Focus &amp; Daily App Blocker · V1.2</div>
+          <div><strong>Focus</strong> by Nipun · App Release Notes V1.3</div>
+          <div>Android Focus &amp; Daily App Blocker · V1.3</div>
         </footer>
       </div>
     </main>

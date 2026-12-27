@@ -1005,7 +1005,7 @@
 
       <div class="nav-group">
         <div class="nav-group-title">Related</div>
-        <a class="nav-link" href="app_release_notes_V1.2.html">V1.2 Release Notes &rarr;</a>
+        <a class="nav-link" href="app_release_notes.html">V1.3 Release Notes &rarr;</a>
       </div>
 
       <div class="sidebar-footer">
@@ -1023,7 +1023,7 @@
           <div>
             <div class="hero-pill">
               <span class="dot"></span>
-              Engineering Reference · Focus V1.2
+              Engineering Reference · Focus V1.3
             </div>
             <h1>Developer <span style="font-weight:500;font-size:28px;color:#a1a1aa;">Guide</span></h1>
             <p>
@@ -1177,6 +1177,11 @@
                   <td>Light/dark status bar style switching</td>
                 </tr>
                 <tr>
+                  <td><code>expo-haptics</code></td>
+                  <td><code>~58.0.8</code></td>
+                  <td>Cross-platform haptic engine (used for iOS pulse fallback on Long / Extra long)</td>
+                </tr>
+                <tr>
                   <td><code>typescript</code></td>
                   <td><code>~6.0.3</code> (dev)</td>
                   <td>Strict type checking (<code>npx tsc --noEmit</code>)</td>
@@ -1250,9 +1255,11 @@
             <pre><code>FocusApp/
 ├── README.md                                # Latest version &amp; download table
 ├── apk/
-│   └── Focus_V1.2.apk                       # Standalone release APK (rebuild for newest native edits)
+│   ├── Focus_V1.2.apk                       # Previous V1.2 release APK (ARM only)
+│   └── Focus_V1.3.apk                       # Latest V1.3 release APK (all 4 ABIs)
 ├── docs/
-│   ├── app_release_notes_V1.2.html          # User-facing V1.2 release notes
+│   ├── index.html                           # Docs landing page
+│   ├── app_release_notes.html               # User-facing release notes (V1.3)
 │   ├── developer_guide.html                 # This developer reference
 │   └── images/                              # Brand assets &amp; device screenshots
 └── Focus/
@@ -1267,7 +1274,9 @@
     │   │   ├── AppBlockerBridge.ts          # Unified TS bridge wrapper
     │   │   └── types.ts                     # AppInfo, LockRule, PermissionKey, spec
     │   ├── storage/
-    │   │   └── lockStore.ts                 # MMKV v4, MAX_FOCUS_GROUPS = 5, Expo Go fallback
+    │   │   └── lockStore.ts                 # MMKV v4, MAX_FOCUS_GROUPS = 5, HapticSettings
+    │   ├── utils/
+    │   │   └── haptics.ts                   # expo-haptics + native triggerHaptic / Vibration fallback
     │   ├── components/
     │   │   ├── FocusLogo.tsx                # Inline SVG split-Z mark
     │   │   ├── LoadingScreen.tsx            # Animated dark launch screen
@@ -1281,7 +1290,14 @@
     │       ├── GroupsScreen.tsx             # Focus Groups list (max 5)
     │       ├── GroupEditorScreen.tsx        # Create/edit/delete group &amp; pick apps
     │       ├── MoreScreen.tsx               # Quick actions &amp; roadmap cards
-    │       ├── SettingsScreen.tsx           # Theme, nick name, permissions, Device Admin, About
+    │       ├── SettingsScreen.tsx           # Clean 6-bar Settings hub with live summaries
+    │       ├── settings/
+    │       │   ├── SettingsAppearanceScreen.tsx     # Light / Dark theme selector
+    │       │   ├── SettingsHapticsScreen.tsx        # Master toggle, Short/Long/Extra long, occasions
+    │       │   ├── SettingsProfileScreen.tsx        # Nick name editor (max 8 chars)
+    │       │   ├── SettingsSystemAccessScreen.tsx   # Permissions link &amp; Uninstall Protection
+    │       │   ├── SettingsFocusDefaultsScreen.tsx  # Strict default, cap, storage engine
+    │       │   └── SettingsAboutScreen.tsx          # Version, GitHub updates, Contact overlay
     │       ├── AppPickerScreen.tsx          # Installed apps, icons, search, duration sheet
     │       ├── PermissionsScreen.tsx        # Tappable Usage, Overlay, Notification cards
     │       └── NameOnboardingScreen.tsx     # First-launch nick name (max 8 chars)
@@ -1299,8 +1315,9 @@
                     ├── MainApplication.kt   # Registers AppBlockerPackage()
                     ├── AppBlockerPackage.kt # BaseReactPackage (New Arch compatible)
                     ├── AppBlockerModule.kt  # JS-exposed native module + icon cache + admin
-                    ├── LockStore.kt         # SharedPreferences JSON + hasActiveStrictLock()
-                    ├── AppMonitorService.kt # Foreground service, InboxStyle notif, overlay
+                    ├── LockStore.kt         # SharedPreferences JSON + HapticConfig + strict check
+                    ├── HapticPlayer.kt      # Full-strength VibrationEffect waveforms (500/1000/1000×2)
+                    ├── AppMonitorService.kt # Foreground service, InboxStyle notif, overlay, 10s alert
                     ├── BlockOverlayActivity.kt # Activity fallback overlay
                     ├── BootReceiver.kt      # Restarts monitoring after reboot/update
                     ├── FocusAdminReceiver.kt # DeviceAdminReceiver strict-lock warning
@@ -1337,6 +1354,12 @@ export interface PermissionStatus {
 
 export type PermissionKey = 'usage' | 'overlay' | 'notifications';
 
+export interface NativeHapticConfig {
+  enabled: boolean;
+  type: 'short' | 'long' | 'extraLong';
+  onTenSecondsLeft: boolean;
+}
+
 export interface AppBlockerBridgeSpec {
   checkPermissions(): Promise&lt;PermissionStatus&gt;;
   requestPermissions(): Promise&lt;PermissionStatus&gt;;
@@ -1349,6 +1372,8 @@ export interface AppBlockerBridgeSpec {
   isDeviceAdminEnabled(): Promise&lt;boolean&gt;;
   requestDeviceAdmin(): Promise&lt;void&gt;;
   disableDeviceAdmin(): Promise&lt;void&gt;;
+  setHapticConfig(config: NativeHapticConfig): Promise&lt;void&gt;;
+  triggerHaptic(type: NativeHapticConfig['type']): Promise&lt;void&gt;;
 }</code></pre>
           </div>
 
@@ -1407,6 +1432,16 @@ export interface AppBlockerBridgeSpec {
                   <td>Rejects when <code>LockStore.hasActiveStrictLock()</code> is true; otherwise calls <code>removeActiveAdmin()</code>.</td>
                   <td><code>STRICT_LOCK_ACTIVE</code>, <code>DEVICE_ADMIN_DISABLE_ERROR</code></td>
                 </tr>
+                <tr>
+                  <td><code>setHapticConfig(config)</code></td>
+                  <td>Persists <code>NativeHapticConfig</code> (<code>enabled</code>, <code>type</code>, <code>onTenSecondsLeft</code>) in <code>LockStore</code> for background 10s alerts.</td>
+                  <td><code>HAPTIC_CONFIG_ERROR</code></td>
+                </tr>
+                <tr>
+                  <td><code>triggerHaptic(type)</code></td>
+                  <td>Calls <code>HapticPlayer.trigger()</code> with full-strength <code>VibrationEffect.createWaveform</code> (<code>short</code> 500ms, <code>long</code> 1000ms, <code>extraLong</code> 1000ms &times; 2).</td>
+                  <td><code>HAPTIC_TRIGGER_ERROR</code></td>
+                </tr>
               </tbody>
             </table>
           </div>
@@ -1455,6 +1490,10 @@ export interface AppBlockerBridgeSpec {
                   <td><code>BIND_DEVICE_ADMIN</code> (<code>.FocusAdminReceiver</code>)</td>
                   <td>Registers empty <code>@xml/device_admin</code> policy so Android requires deactivation before uninstalling. Avoids Accessibility APIs per Play policy.</td>
                 </tr>
+                <tr>
+                  <td><code>VIBRATE</code></td>
+                  <td>Drives full-strength <code>HapticPlayer.kt</code> lock/unlock previews and background 10-second-before-unlock alerts.</td>
+                </tr>
               </tbody>
             </table>
           </div>
@@ -1489,6 +1528,18 @@ export interface AppBlockerBridgeSpec {
             <code>startActivityForResult(intent, REQ_DEVICE_ADMIN)</code> without
             <code>FLAG_ACTIVITY_NEW_TASK</code>.
           </p>
+
+          <h3>Haptics &amp; 10s Unlock Countdown Alerts (V1.3)</h3>
+          <p>
+            Focus uses a dual foreground/background haptic pipeline sharing the same persisted
+            settings (<code>enabled</code>, <code>type</code>: <code>short</code> / <code>long</code> /
+            <code>extraLong</code>, <code>onLock</code>, <code>onTenSecondsLeft</code>, <code>onUnlock</code>):
+          </p>
+          <ul>
+            <li><strong>Shared Android waveforms (<code>HapticPlayer.kt</code>):</strong> <code>short</code> = <code>[0, 500]</code>, <code>long</code> = <code>[0, 1000]</code>, <code>extraLong</code> = <code>[0, 1000, 250, 1000]</code> at amplitude <code>255</code>. Uses <code>VibrationEffect.createWaveform</code> directly because <code>expo-haptics</code>'s preset amplitudes (<code>30–70/255</code>) were throttled to <code>mEffectStrength=800</code> (vs <code>2000</code>) on OnePlus / ColorOS (CPH2423).</li>
+            <li><strong>Foreground vs. background coordination:</strong> <code>App.tsx</code> polls every 1s while <code>AppState.currentState === 'active'</code>; <code>AppMonitorService.kt</code> polls every 350ms and only triggers natively when <code>foregroundPkg != packageName</code>. Both check the <code>8–10s</code> remaining window and deduplicate by <code>floor(unlockAt / 1000)</code> so Focus Groups buzz once and never double-fire.</li>
+            <li><strong>Expo Go &amp; iOS fallbacks:</strong> If <code>triggerHaptic</code> is absent on Android (Expo Go), <code>haptics.ts</code> falls back to RN <code>Vibration.vibrate()</code>. On iOS, it pulses <code>expo-haptics</code> <code>ImpactFeedbackStyle.Heavy</code> (2 / 4 / 8 pulses).</li>
+          </ul>
 
           <h3>Icon Caching, Limits &amp; R8 Keep Rules</h3>
           <ul>
@@ -1618,7 +1669,7 @@ adb shell dumpsys device_policy | grep -A 3 "com.nipun.focus"</code></pre>
       <div class="container">
         <footer class="doc-footer">
           <div><strong>Focus</strong> by Nipun · Developer Guide</div>
-          <div>Android Focus &amp; Daily App Blocker · V1.2</div>
+          <div>Android Focus &amp; Daily App Blocker · V1.3</div>
         </footer>
       </div>
     </main>

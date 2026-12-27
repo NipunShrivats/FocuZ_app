@@ -13,8 +13,8 @@ interface MoreScreenProps {
 
 const UPCOMING_OPTIONS = [
   {
-    title: 'Usage dashboard',
-    description: 'Screen time per app, blocked attempts, streaks',
+    title: 'Tamper protection',
+    description: 'Changing the phone clock no longer ends a lock',
   },
   {
     title: 'Website blocking',

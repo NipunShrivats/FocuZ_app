@@ -43,7 +43,7 @@ export function SettingsAboutScreen() {
           <View style={[styles.divider, { backgroundColor: colors.divider }]} />
           <View style={styles.groupRow}>
             <Text style={[styles.rowTitle, { color: colors.text }]}>Version</Text>
-            <Text style={[styles.rowValue, { color: colors.textMuted }]}>V1.2</Text>
+            <Text style={[styles.rowValue, { color: colors.textMuted }]}>V1.3</Text>
           </View>
           <View style={[styles.divider, { backgroundColor: colors.divider }]} />
           <View style={styles.groupRow}>
