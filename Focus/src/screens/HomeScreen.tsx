@@ -18,6 +18,7 @@ import {
   setStoredLocks,
 } from '../storage/lockStore';
 import { useTheme } from '../theme/ThemeContext';
+import { triggerUnlockHaptic } from '../utils/haptics';
 
 interface HomeScreenProps {
   onOpenAppPicker: () => void;
@@ -79,6 +80,7 @@ export function HomeScreen({ onOpenAppPicker, isFocused }: HomeScreenProps) {
       if (isNativeBridgeAvailable) {
         await AppBlockerBridge.unlockApp(targetId);
       }
+      triggerUnlockHaptic();
       LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
       setLocks(removeStoredLock(targetId));
     } catch (error) {

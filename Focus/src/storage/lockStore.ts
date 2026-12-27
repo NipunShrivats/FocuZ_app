@@ -10,6 +10,24 @@ export interface FocusGroup {
   createdAt: number;
 }
 
+export type HapticType = 'short' | 'long' | 'extraLong';
+
+export interface HapticSettings {
+  enabled: boolean;
+  type: HapticType;
+  onLock: boolean;
+  onTenSecondsLeft: boolean;
+  onUnlock: boolean;
+}
+
+export const DEFAULT_HAPTIC_SETTINGS: HapticSettings = {
+  enabled: true,
+  type: 'short',
+  onLock: true,
+  onTenSecondsLeft: true,
+  onUnlock: true,
+};
+
 export const MAX_FOCUS_GROUPS = 5;
 
 const KEYS = {
@@ -18,6 +36,7 @@ const KEYS = {
   USER_NAME: 'focus.userName',
   FOCUS_GROUPS: 'focus.focusGroups',
   THEME_MODE: 'focus.themeMode',
+  HAPTIC_SETTINGS: 'focus.hapticSettings',
 } as const;
 
 interface MinimalStore {
@@ -157,6 +176,38 @@ export function getThemeMode(): StoredThemeMode {
 
 export function setThemeMode(mode: StoredThemeMode): void {
   storage.set(KEYS.THEME_MODE, mode);
+}
+
+const VALID_HAPTIC_TYPES = new Set<HapticType>(['short', 'long', 'extraLong']);
+
+export function getHapticSettings(): HapticSettings {
+  const raw = storage.getString(KEYS.HAPTIC_SETTINGS);
+  if (!raw) {
+    return { ...DEFAULT_HAPTIC_SETTINGS };
+  }
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object') {
+      return { ...DEFAULT_HAPTIC_SETTINGS };
+    }
+    const obj = parsed as Partial<HapticSettings>;
+    return {
+      enabled: typeof obj.enabled === 'boolean' ? obj.enabled : DEFAULT_HAPTIC_SETTINGS.enabled,
+      type: obj.type && VALID_HAPTIC_TYPES.has(obj.type) ? obj.type : DEFAULT_HAPTIC_SETTINGS.type,
+      onLock: typeof obj.onLock === 'boolean' ? obj.onLock : DEFAULT_HAPTIC_SETTINGS.onLock,
+      onTenSecondsLeft:
+        typeof obj.onTenSecondsLeft === 'boolean'
+          ? obj.onTenSecondsLeft
+          : DEFAULT_HAPTIC_SETTINGS.onTenSecondsLeft,
+      onUnlock: typeof obj.onUnlock === 'boolean' ? obj.onUnlock : DEFAULT_HAPTIC_SETTINGS.onUnlock,
+    };
+  } catch {
+    return { ...DEFAULT_HAPTIC_SETTINGS };
+  }
+}
+
+export function setHapticSettings(settings: HapticSettings): void {
+  storage.set(KEYS.HAPTIC_SETTINGS, JSON.stringify(settings));
 }
 
 /**
