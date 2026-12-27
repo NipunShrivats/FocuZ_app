@@ -4,6 +4,25 @@ A lightweight, distraction-free daily app blocker for Android built with React N
 
 ---
 
+## Preview
+
+<table>
+  <tr>
+    <td align="center">
+      <img src="docs/images/screen-home-empty.jpeg" alt="Focus Home screen with Start Focus button" width="240" /><br />
+      <sub><strong>Home (Empty)</strong> · Greeting &amp; Start Focus</sub>
+    </td>
+    <td align="center">
+      <img src="docs/images/screen-home-active.jpeg" alt="Focus Home screen with active Standard and Strict locks" width="240" /><br />
+      <sub><strong>Home (Active)</strong> · Standard &amp; Strict locks</sub>
+    </td>
+  </tr>
+</table>
+
+See the full walkthrough and all 16 app screenshots in the [live Release Notes V1.2](https://focus-docs-delta.vercel.app/app_release_notes_V1.2.html) (or browse the [Documentation Portal](https://focus-docs-delta.vercel.app/)).
+
+---
+
 ## Latest Version
 
 | Field | Value |
