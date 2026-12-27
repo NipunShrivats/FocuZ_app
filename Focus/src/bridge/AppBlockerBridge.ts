@@ -4,6 +4,7 @@ import type {
   AppBlockerBridgeSpec,
   AppInfo,
   LockRule,
+  NativeHapticConfig,
   PermissionKey,
   PermissionStatus,
 } from './types';
@@ -21,6 +22,7 @@ function requireNativeModule(): AppBlockerBridgeSpec {
 }
 
 export const isNativeBridgeAvailable = Boolean(nativeModule);
+export const isNativeHapticTriggerAvailable = Boolean(nativeModule?.triggerHaptic);
 
 export const AppBlockerBridge: AppBlockerBridgeSpec = {
   async checkPermissions(): Promise<PermissionStatus> {
@@ -93,6 +95,27 @@ export const AppBlockerBridge: AppBlockerBridgeSpec = {
     }
     return requireNativeModule().disableDeviceAdmin();
   },
+
+  async setHapticConfig(config: NativeHapticConfig): Promise<void> {
+    if (Platform.OS !== 'android' || !nativeModule?.setHapticConfig) {
+      return;
+    }
+    return nativeModule.setHapticConfig(config);
+  },
+
+  async triggerHaptic(type: NativeHapticConfig['type']): Promise<void> {
+    if (Platform.OS !== 'android' || !nativeModule?.triggerHaptic) {
+      return;
+    }
+    return nativeModule.triggerHaptic(type);
+  },
 };
 
-export type { AppBlockerBridgeSpec, AppInfo, LockRule, PermissionKey, PermissionStatus };
+export type {
+  AppBlockerBridgeSpec,
+  AppInfo,
+  LockRule,
+  NativeHapticConfig,
+  PermissionKey,
+  PermissionStatus,
+};

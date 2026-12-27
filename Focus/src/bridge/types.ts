@@ -20,6 +20,12 @@ export interface PermissionStatus {
 
 export type PermissionKey = 'usage' | 'overlay' | 'notifications';
 
+export interface NativeHapticConfig {
+  enabled: boolean;
+  type: 'short' | 'long' | 'extraLong';
+  onTenSecondsLeft: boolean;
+}
+
 export interface AppBlockerBridgeSpec {
   checkPermissions(): Promise<PermissionStatus>;
   requestPermissions(): Promise<PermissionStatus>;
@@ -32,4 +38,6 @@ export interface AppBlockerBridgeSpec {
   isDeviceAdminEnabled(): Promise<boolean>;
   requestDeviceAdmin(): Promise<void>;
   disableDeviceAdmin(): Promise<void>;
+  setHapticConfig(config: NativeHapticConfig): Promise<void>;
+  triggerHaptic(type: NativeHapticConfig['type']): Promise<void>;
 }

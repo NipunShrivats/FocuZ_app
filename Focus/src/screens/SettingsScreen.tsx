@@ -1,84 +1,126 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import {
-  Alert,
-  AppState,
-  Keyboard,
-  Linking,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from 'react-native';
+import { AppState, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Svg, { Circle, Path } from 'react-native-svg';
+import Svg, { Circle, Path, Rect } from 'react-native-svg';
 
 import {
   AppBlockerBridge,
-  isNativeBridgeAvailable,
   type PermissionStatus,
 } from '../bridge/AppBlockerBridge';
 import { FocusLogo } from '../components/FocusLogo';
-import {
-  getUserName,
-  isPersistentStorageAvailable,
-  setUserName,
-} from '../storage/lockStore';
+import { getUserName, type HapticSettings } from '../storage/lockStore';
 import { useTheme } from '../theme/ThemeContext';
+import { loadHapticSettings } from '../utils/haptics';
 
-const GITHUB_REPO_URL = 'https://github.com/NipunShrivats/FocuZ_app';
+export type SettingsRouteKey =
+  | 'SettingsAppearance'
+  | 'SettingsHaptics'
+  | 'SettingsProfile'
+  | 'SettingsSystemAccess'
+  | 'SettingsFocusDefaults'
+  | 'SettingsAbout';
 
 interface SettingsScreenProps {
-  onOpenPermissions: () => void;
-  onOpenContactDeveloper: () => void;
+  onOpenSettingsPage: (route: SettingsRouteKey) => void;
   isFocused: boolean;
 }
 
-function SunIcon({ color }: { color: string }) {
+function PaletteIcon({ color }: { color: string }) {
   return (
-    <Svg width={15} height={15} viewBox="0 0 24 24" fill="none">
-      <Circle cx={12} cy={12} r={4} stroke={color} strokeWidth={2} />
+    <Svg width={18} height={18} viewBox="0 0 24 24" fill="none">
       <Path
-        d="M12 2.5V5M12 19V21.5M4.5 12H2M22 12H19.5M5.6 5.6L7.4 7.4M16.6 16.6L18.4 18.4M18.4 5.6L16.6 7.4M7.4 16.6L5.6 18.4"
+        d="M12 3a9 9 0 1 0 0 18h1.5a2.5 2.5 0 0 0 0-5H13a2 2 0 0 1 0-4h4a4 4 0 0 0 0-8h-5Z"
         stroke={color}
-        strokeWidth={2}
-        strokeLinecap="round"
+        strokeWidth={1.9}
+        strokeLinejoin="round"
       />
+      <Circle cx={8} cy={10} r={1.2} fill={color} />
+      <Circle cx={11.5} cy={7} r={1.2} fill={color} />
+      <Circle cx={7.5} cy={14.5} r={1.2} fill={color} />
     </Svg>
   );
 }
 
-function MoonIcon({ color }: { color: string }) {
+function VibrateIcon({ color }: { color: string }) {
   return (
-    <Svg width={15} height={15} viewBox="0 0 24 24" fill="none">
+    <Svg width={18} height={18} viewBox="0 0 24 24" fill="none">
+      <Rect x={8} y={4} width={8} height={16} rx={2} stroke={color} strokeWidth={1.9} />
       <Path
-        d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z"
+        d="M4.5 9.5L3 12l1.5 2.5M19.5 9.5L21 12l-1.5 2.5"
         stroke={color}
-        strokeWidth={2}
+        strokeWidth={1.9}
+        strokeLinecap="round"
         strokeLinejoin="round"
       />
     </Svg>
   );
 }
 
-export function SettingsScreen({
-  onOpenPermissions,
-  onOpenContactDeveloper,
-  isFocused,
-}: SettingsScreenProps) {
+function UserIcon({ color }: { color: string }) {
+  return (
+    <Svg width={18} height={18} viewBox="0 0 24 24" fill="none">
+      <Circle cx={12} cy={8.5} r={3.5} stroke={color} strokeWidth={1.9} />
+      <Path
+        d="M5 19.5c0-3.3 3.1-5.5 7-5.5s7 2.2 7 5.5"
+        stroke={color}
+        strokeWidth={1.9}
+        strokeLinecap="round"
+      />
+    </Svg>
+  );
+}
+
+function ShieldIcon({ color }: { color: string }) {
+  return (
+    <Svg width={18} height={18} viewBox="0 0 24 24" fill="none">
+      <Path
+        d="M12 3l7.5 3v5.5c0 4.6-3.2 8.2-7.5 9.5-4.3-1.3-7.5-4.9-7.5-9.5V6L12 3Z"
+        stroke={color}
+        strokeWidth={1.9}
+        strokeLinejoin="round"
+      />
+    </Svg>
+  );
+}
+
+function SlidersIcon({ color }: { color: string }) {
+  return (
+    <Svg width={18} height={18} viewBox="0 0 24 24" fill="none">
+      <Path
+        d="M4 7h10M18 7h2M4 17h4M12 17h8"
+        stroke={color}
+        strokeWidth={1.9}
+        strokeLinecap="round"
+      />
+      <Circle cx={16} cy={7} r={2} stroke={color} strokeWidth={1.9} />
+      <Circle cx={10} cy={17} r={2} stroke={color} strokeWidth={1.9} />
+    </Svg>
+  );
+}
+
+function InfoIcon({ color }: { color: string }) {
+  return (
+    <Svg width={18} height={18} viewBox="0 0 24 24" fill="none">
+      <Circle cx={12} cy={12} r={8.5} stroke={color} strokeWidth={1.9} />
+      <Path d="M12 11v5M12 8h.01" stroke={color} strokeWidth={2} strokeLinecap="round" />
+    </Svg>
+  );
+}
+
+export function SettingsScreen({ onOpenSettingsPage, isFocused }: SettingsScreenProps) {
   const insets = useSafeAreaInsets();
-  const { mode, colors, setMode } = useTheme();
+  const { mode, colors } = useTheme();
   const [permissions, setPermissions] = useState<PermissionStatus>({
     usageAccessGranted: false,
     overlayGranted: false,
   });
   const [deviceAdminEnabled, setDeviceAdminEnabled] = useState(false);
-  const [editingName, setEditingName] = useState(false);
-  const [nameDraft, setNameDraft] = useState(() => getUserName());
   const [savedName, setSavedName] = useState(() => getUserName());
+  const [haptics, setHaptics] = useState<HapticSettings>(() => loadHapticSettings());
 
-  const refreshPermissions = useCallback(async () => {
+  const refreshSummary = useCallback(async () => {
+    setSavedName(getUserName());
+    setHaptics(loadHapticSettings());
     const [nextPerms, adminActive] = await Promise.all([
       AppBlockerBridge.checkPermissions(),
       AppBlockerBridge.isDeviceAdminEnabled(),
@@ -87,73 +129,76 @@ export function SettingsScreen({
     setDeviceAdminEnabled(adminActive);
   }, []);
 
-  const handleToggleUninstallProtection = useCallback(async () => {
-    if (!isNativeBridgeAvailable) {
-      Alert.alert(
-        'Requires Android build',
-        'Uninstall Protection uses Android Device Admin and requires the Focus APK or dev build.'
-      );
-      return;
-    }
-
-    try {
-      if (deviceAdminEnabled) {
-        await AppBlockerBridge.disableDeviceAdmin();
-        setDeviceAdminEnabled(false);
-      } else {
-        await AppBlockerBridge.requestDeviceAdmin();
-      }
-    } catch (error) {
-      const message = error instanceof Error ? error.message : String(error);
-      Alert.alert('Uninstall Protection', message);
-      const adminActive = await AppBlockerBridge.isDeviceAdminEnabled();
-      setDeviceAdminEnabled(adminActive);
-    }
-  }, [deviceAdminEnabled]);
-
   useEffect(() => {
     if (isFocused) {
-      const current = getUserName();
-      setSavedName(current);
-      setNameDraft(current);
-      void refreshPermissions();
+      void refreshSummary();
     }
-  }, [isFocused, refreshPermissions]);
-
-  const handleNameDraftChange = useCallback((value: string) => {
-    const sanitized = value.replace(/[^a-zA-Z0-9 ]/g, '').slice(0, 8);
-    setNameDraft(sanitized);
-  }, []);
-
-  const handleSaveName = useCallback(() => {
-    const trimmed = nameDraft.trim().slice(0, 8);
-    if (!trimmed) {
-      return;
-    }
-    Keyboard.dismiss();
-    setUserName(trimmed);
-    setSavedName(trimmed);
-    setEditingName(false);
-  }, [nameDraft]);
-
-  const handleOpenUpdates = useCallback(async () => {
-    try {
-      await Linking.openURL(GITHUB_REPO_URL);
-    } catch {
-      Alert.alert('Cannot open GitHub', GITHUB_REPO_URL);
-    }
-  }, []);
+  }, [isFocused, refreshSummary]);
 
   useEffect(() => {
     const sub = AppState.addEventListener('change', (state) => {
       if (state === 'active') {
-        void refreshPermissions();
+        void refreshSummary();
       }
     });
     return () => sub.remove();
-  }, [refreshPermissions]);
+  }, [refreshSummary]);
 
   const allGranted = permissions.usageAccessGranted && permissions.overlayGranted;
+
+  const bars: Array<{
+    route: SettingsRouteKey;
+    title: string;
+    subtitle: string;
+    icon: React.ReactNode;
+    badge?: { label: string; bg: string; color: string };
+  }> = [
+    {
+      route: 'SettingsAppearance',
+      title: 'Appearance',
+      subtitle: mode === 'dark' ? 'Dark theme' : 'Light theme',
+      icon: <PaletteIcon color={colors.text} />,
+    },
+    {
+      route: 'SettingsHaptics',
+      title: 'Haptics',
+      subtitle: haptics.enabled
+        ? `On · ${haptics.type === 'extraLong' ? 'Extra long' : haptics.type === 'long' ? 'Long' : 'Short'}`
+        : 'Off',
+      icon: <VibrateIcon color={colors.text} />,
+    },
+    {
+      route: 'SettingsProfile',
+      title: 'Profile',
+      subtitle: savedName || 'Set nick name',
+      icon: <UserIcon color={colors.text} />,
+    },
+    {
+      route: 'SettingsSystemAccess',
+      title: 'System Access',
+      subtitle: deviceAdminEnabled
+        ? 'Permissions & Uninstall Protection on'
+        : 'Permissions & Uninstall Protection',
+      icon: <ShieldIcon color={colors.text} />,
+      badge: {
+        label: allGranted ? 'Ready' : 'Setup',
+        bg: allGranted ? colors.okBg : colors.pendingBg,
+        color: allGranted ? colors.okText : colors.pendingText,
+      },
+    },
+    {
+      route: 'SettingsFocusDefaults',
+      title: 'Focus Defaults',
+      subtitle: 'Strict OFF · Daily cap 23:59:59',
+      icon: <SlidersIcon color={colors.text} />,
+    },
+    {
+      route: 'SettingsAbout',
+      title: 'About',
+      subtitle: 'Focus by Nipun · V1.2',
+      icon: <InfoIcon color={colors.text} />,
+    },
+  ];
 
   return (
     <View
@@ -178,271 +223,39 @@ export function SettingsScreen({
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{ paddingBottom: Math.max(insets.bottom, 14) + 104 }}
       >
-        <Text style={[styles.sectionLabel, { color: colors.textMuted }]}>Appearance</Text>
-        <View
-          style={[
-            styles.cardGroup,
-            { backgroundColor: colors.surface, borderColor: colors.border },
-          ]}
-        >
-          <View style={styles.groupRow}>
-            <Text style={[styles.rowTitle, { color: colors.text }]}>Theme</Text>
-            <View
-              style={[
-                styles.themeSegment,
-                { backgroundColor: colors.surfaceAlt, borderColor: colors.border },
-              ]}
-            >
-              <Pressable
-                style={[
-                  styles.segmentOption,
-                  mode === 'light' && { backgroundColor: colors.primaryBtn },
-                ]}
-                onPress={() => setMode('light')}
-                accessibilityRole="button"
-                accessibilityState={{ selected: mode === 'light' }}
-              >
-                <SunIcon color={mode === 'light' ? colors.primaryBtnText : colors.textMuted} />
-                <Text
-                  style={[
-                    styles.segmentText,
-                    { color: mode === 'light' ? colors.primaryBtnText : colors.textMuted },
-                  ]}
-                >
-                  Light
-                </Text>
-              </Pressable>
-              <Pressable
-                style={[
-                  styles.segmentOption,
-                  mode === 'dark' && { backgroundColor: colors.primaryBtn },
-                ]}
-                onPress={() => setMode('dark')}
-                accessibilityRole="button"
-                accessibilityState={{ selected: mode === 'dark' }}
-              >
-                <MoonIcon color={mode === 'dark' ? colors.primaryBtnText : colors.textMuted} />
-                <Text
-                  style={[
-                    styles.segmentText,
-                    { color: mode === 'dark' ? colors.primaryBtnText : colors.textMuted },
-                  ]}
-                >
-                  Dark
-                </Text>
-              </Pressable>
-            </View>
-          </View>
-        </View>
-
-        <Text style={[styles.sectionLabel, { color: colors.textMuted }]}>Profile</Text>
-        <View
-          style={[
-            styles.cardGroup,
-            { backgroundColor: colors.surface, borderColor: colors.border },
-          ]}
-        >
-          {editingName ? (
-            <View style={styles.editNameWrap}>
-              <View style={styles.editNameRow}>
-                <TextInput
-                  style={[
-                    styles.nameInput,
-                    { color: colors.text, borderColor: colors.inputBorder },
-                  ]}
-                  value={nameDraft}
-                  onChangeText={handleNameDraftChange}
-                  placeholder="Enter nick name"
-                  placeholderTextColor={colors.textMuted}
-                  autoFocus
-                  autoCapitalize="words"
-                  autoCorrect={false}
-                  maxLength={8}
-                  returnKeyType="done"
-                  onSubmitEditing={handleSaveName}
-                />
-                <Pressable
-                  style={({ pressed }) => [
-                    styles.saveBtn,
-                    { backgroundColor: colors.primaryBtn },
-                    pressed && styles.cardPressed,
-                  ]}
-                  onPress={handleSaveName}
-                >
-                  <Text style={[styles.saveBtnText, { color: colors.primaryBtnText }]}>Save</Text>
-                </Pressable>
-              </View>
-              <Text style={[styles.nameHint, { color: colors.textMuted }]}>
-                Max 8 characters · letters and numbers only
-              </Text>
-            </View>
-          ) : (
-            <Pressable
-              style={({ pressed }) => [styles.groupRow, pressed && styles.rowPressed]}
-              onPress={() => {
-                setNameDraft(savedName.replace(/[^a-zA-Z0-9 ]/g, '').slice(0, 8));
-                setEditingName(true);
-              }}
-            >
-              <Text style={[styles.rowTitle, { color: colors.text }]}>Nick name</Text>
-              <Text style={[styles.rowActionValue, { color: colors.text }]}>
-                {savedName || 'Set nick name'} · Edit
-              </Text>
-            </Pressable>
-          )}
-        </View>
-
-        <Text style={[styles.sectionLabel, { color: colors.textMuted }]}>System Access</Text>
-        <View
-          style={[
-            styles.cardGroup,
-            { backgroundColor: colors.surface, borderColor: colors.border },
-          ]}
-        >
+        {bars.map((bar) => (
           <Pressable
-            style={({ pressed }) => [styles.groupRow, pressed && styles.rowPressed]}
-            onPress={onOpenPermissions}
+            key={bar.route}
+            style={({ pressed }) => [
+              styles.barCard,
+              { backgroundColor: colors.surface, borderColor: colors.border },
+              pressed && styles.barPressed,
+            ]}
+            onPress={() => onOpenSettingsPage(bar.route)}
             accessibilityRole="button"
-            accessibilityLabel="Manage Android Permissions"
+            accessibilityLabel={bar.title}
           >
-            <View style={styles.cardInfo}>
-              <Text style={[styles.cardTitle, { color: colors.text }]}>Android Permissions</Text>
-              <Text style={[styles.cardHint, { color: colors.textMuted }]}>
-                {isNativeBridgeAvailable
-                  ? 'Usage Access, Overlay & Notifications'
-                  : 'Simulated in UI Preview Mode (Expo Go)'}
+            <View style={[styles.iconBox, { backgroundColor: colors.surfaceAlt }]}>
+              {bar.icon}
+            </View>
+            <View style={styles.barText}>
+              <Text style={[styles.barTitle, { color: colors.text }]}>{bar.title}</Text>
+              <Text style={[styles.barSubtitle, { color: colors.textMuted }]} numberOfLines={1}>
+                {bar.subtitle}
               </Text>
             </View>
-            <View
-              style={[
-                styles.badge,
-                { backgroundColor: allGranted ? colors.okBg : colors.pendingBg },
-              ]}
-            >
-              <Text
-                style={[
-                  styles.badgeText,
-                  { color: allGranted ? colors.okText : colors.pendingText },
-                ]}
-              >
-                {allGranted ? 'Ready' : 'Setup'}
-              </Text>
+            <View style={styles.trailing}>
+              {bar.badge ? (
+                <View style={[styles.badge, { backgroundColor: bar.badge.bg }]}>
+                  <Text style={[styles.badgeText, { color: bar.badge.color }]}>
+                    {bar.badge.label}
+                  </Text>
+                </View>
+              ) : null}
+              <Text style={[styles.chevron, { color: colors.textMuted }]}>›</Text>
             </View>
           </Pressable>
-          <View style={[styles.divider, { backgroundColor: colors.divider }]} />
-          <Pressable
-            style={({ pressed }) => [styles.adminRow, pressed && styles.rowPressed]}
-            onPress={() => void handleToggleUninstallProtection()}
-            accessibilityRole="switch"
-            accessibilityState={{ checked: deviceAdminEnabled }}
-            accessibilityLabel="Uninstall Protection"
-          >
-            <View style={styles.adminTopRow}>
-              <View style={styles.cardInfo}>
-                <Text style={[styles.cardTitle, { color: colors.text }]}>Uninstall Protection</Text>
-                <Text style={[styles.cardHint, { color: colors.textMuted }]}>
-                  Device Admin adds an extra step before uninstalling.
-                </Text>
-              </View>
-              <View
-                style={[
-                  styles.toggleTrack,
-                  {
-                    borderColor: deviceAdminEnabled ? colors.accent : colors.inputBorder,
-                    backgroundColor: deviceAdminEnabled ? colors.accent : colors.surface,
-                  },
-                ]}
-              >
-                <View
-                  style={[
-                    styles.toggleThumb,
-                    {
-                      backgroundColor: deviceAdminEnabled ? '#FFFFFF' : colors.textMuted,
-                      alignSelf: deviceAdminEnabled ? 'flex-end' : 'flex-start',
-                    },
-                  ]}
-                />
-              </View>
-            </View>
-            <Text style={[styles.adminNote, { color: colors.textMuted }]}>
-              Opt-in and removable anytime in Android Device Admin settings. Turning it off here is
-              blocked while a strict lock is running.
-            </Text>
-          </Pressable>
-        </View>
-
-        <Text style={[styles.sectionLabel, { color: colors.textMuted }]}>Focus Defaults</Text>
-        <View
-          style={[
-            styles.cardGroup,
-            { backgroundColor: colors.surface, borderColor: colors.border },
-          ]}
-        >
-          <View style={styles.groupRow}>
-            <Text style={[styles.rowTitle, { color: colors.text }]}>Strict Mode default</Text>
-            <Text style={[styles.rowValue, { color: colors.textMuted }]}>Always OFF</Text>
-          </View>
-          <View style={[styles.divider, { backgroundColor: colors.divider }]} />
-          <View style={styles.groupRow}>
-            <Text style={[styles.rowTitle, { color: colors.text }]}>Daily lock cap</Text>
-            <Text style={[styles.rowValue, { color: colors.textMuted }]}>23:59:59</Text>
-          </View>
-          <View style={[styles.divider, { backgroundColor: colors.divider }]} />
-          <View style={styles.groupRow}>
-            <Text style={[styles.rowTitle, { color: colors.text }]}>Storage engine</Text>
-            <Text style={[styles.rowValue, { color: colors.textMuted }]}>
-              {isPersistentStorageAvailable ? 'MMKV (JSI)' : 'In-memory'}
-            </Text>
-          </View>
-        </View>
-
-        <Text style={[styles.sectionLabel, { color: colors.textMuted }]}>About</Text>
-        <View
-          style={[
-            styles.cardGroup,
-            { backgroundColor: colors.surface, borderColor: colors.border },
-          ]}
-        >
-          <View style={styles.groupRow}>
-            <Text style={[styles.rowTitle, { color: colors.text }]}>App</Text>
-            <Text style={[styles.rowValue, { color: colors.textMuted }]}>Focus by Nipun</Text>
-          </View>
-          <View style={[styles.divider, { backgroundColor: colors.divider }]} />
-          <View style={styles.groupRow}>
-            <Text style={[styles.rowTitle, { color: colors.text }]}>Version</Text>
-            <Text style={[styles.rowValue, { color: colors.textMuted }]}>V1.2</Text>
-          </View>
-          <View style={[styles.divider, { backgroundColor: colors.divider }]} />
-          <View style={styles.groupRow}>
-            <Text style={[styles.rowTitle, { color: colors.text }]}>Package</Text>
-            <Text style={[styles.rowValue, { color: colors.textMuted }]}>com.nipun.focus</Text>
-          </View>
-          <View style={[styles.divider, { backgroundColor: colors.divider }]} />
-          <Pressable
-            style={({ pressed }) => [styles.groupRow, pressed && styles.rowPressed]}
-            onPress={() => void handleOpenUpdates()}
-            accessibilityRole="link"
-            accessibilityLabel="Check for latest APK updates on GitHub"
-          >
-            <View style={styles.cardInfo}>
-              <Text style={[styles.rowTitle, { color: colors.text }]}>Check for Updates</Text>
-              <Text style={[styles.cardHint, { color: colors.textMuted }]}>
-                Latest APK &amp; release notes on GitHub
-              </Text>
-            </View>
-            <Text style={[styles.contactArrow, { color: colors.accent }]}>↗</Text>
-          </Pressable>
-          <View style={[styles.divider, { backgroundColor: colors.divider }]} />
-          <Pressable
-            style={({ pressed }) => [styles.groupRow, pressed && styles.rowPressed]}
-            onPress={onOpenContactDeveloper}
-            accessibilityRole="button"
-            accessibilityLabel="Contact Developer"
-          >
-            <Text style={[styles.rowTitle, { color: colors.text }]}>Contact Developer</Text>
-            <Text style={[styles.contactArrow, { color: colors.accent }]}>→</Text>
-          </Pressable>
-        </View>
+        ))}
       </ScrollView>
     </View>
   );
@@ -469,155 +282,54 @@ const styles = StyleSheet.create({
     fontSize: 14,
     marginTop: 2,
   },
-  sectionLabel: {
-    fontSize: 12,
-    fontWeight: '700',
-    textTransform: 'uppercase',
-    letterSpacing: 0.6,
-    marginBottom: 8,
-    marginTop: 8,
-    paddingHorizontal: 4,
-  },
-  themeSegment: {
-    flexDirection: 'row',
-    borderRadius: 10,
-    borderWidth: 1,
-    padding: 3,
-    gap: 4,
-  },
-  segmentOption: {
+  barCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 5,
-    paddingHorizontal: 11,
-    paddingVertical: 6,
-    borderRadius: 7,
-  },
-  segmentText: {
-    fontSize: 12.5,
-    fontWeight: '700',
-  },
-  cardRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
     borderRadius: 14,
     borderWidth: 1,
-    padding: 16,
-    marginBottom: 14,
+    paddingHorizontal: 14,
+    paddingVertical: 14,
+    marginBottom: 10,
+    gap: 12,
   },
-  cardPressed: {
+  barPressed: {
     transform: [{ scale: 0.985 }],
-    opacity: 0.9,
+    opacity: 0.88,
   },
-  rowPressed: {
-    opacity: 0.7,
+  iconBox: {
+    width: 38,
+    height: 38,
+    borderRadius: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  cardInfo: {
+  barText: {
     flex: 1,
-    marginRight: 12,
   },
-  cardTitle: {
-    fontSize: 15,
+  barTitle: {
+    fontSize: 15.5,
     fontWeight: '600',
   },
-  cardHint: {
-    fontSize: 13,
+  barSubtitle: {
+    fontSize: 12.5,
     marginTop: 2,
+  },
+  trailing: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
   },
   badge: {
     paddingHorizontal: 10,
-    paddingVertical: 5,
+    paddingVertical: 4,
     borderRadius: 999,
   },
   badgeText: {
-    fontSize: 12,
-    fontWeight: '700',
-  },
-  cardGroup: {
-    borderRadius: 14,
-    borderWidth: 1,
-    paddingHorizontal: 16,
-    marginBottom: 14,
-  },
-  groupRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingVertical: 14,
-  },
-  divider: {
-    height: 1,
-  },
-  rowTitle: {
-    fontSize: 14.5,
-    fontWeight: '500',
-  },
-  rowValue: {
-    fontSize: 14,
-    fontWeight: '600',
-  },
-  rowActionValue: {
-    fontSize: 14,
-    fontWeight: '600',
-  },
-  contactArrow: {
-    fontSize: 17,
-    fontWeight: '700',
-  },
-  editNameWrap: {
-    paddingVertical: 10,
-  },
-  editNameRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-  },
-  nameHint: {
     fontSize: 11.5,
-    marginTop: 6,
-  },
-  nameInput: {
-    flex: 1,
-    borderWidth: 1,
-    borderRadius: 10,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    fontSize: 15,
-  },
-  saveBtn: {
-    borderRadius: 10,
-    paddingHorizontal: 16,
-    paddingVertical: 9,
-  },
-  saveBtnText: {
-    fontSize: 13.5,
     fontWeight: '700',
   },
-  adminRow: {
-    paddingVertical: 14,
-  },
-  adminTopRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  adminNote: {
-    fontSize: 11.5,
-    lineHeight: 16,
-    marginTop: 8,
-  },
-  toggleTrack: {
-    width: 44,
-    height: 24,
-    borderRadius: 999,
-    borderWidth: 1.5,
-    padding: 2,
-    justifyContent: 'center',
-  },
-  toggleThumb: {
-    width: 17,
-    height: 17,
-    borderRadius: 999,
+  chevron: {
+    fontSize: 22,
+    lineHeight: 22,
   },
 });

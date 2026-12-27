@@ -7,7 +7,6 @@ import {
   isNativeBridgeAvailable,
   type LockRule,
 } from '../bridge/AppBlockerBridge';
-import { ContactDeveloperOverlay } from '../components/ContactDeveloperOverlay';
 import { CurvedBottomBar, TAB_ORDER, type TabKey } from '../components/CurvedBottomBar';
 import { GroupDurationSheet } from '../components/GroupDurationSheet';
 import {
@@ -22,8 +21,9 @@ import type { RootStackParamList } from '../App';
 import { GroupsScreen } from './GroupsScreen';
 import { HomeScreen } from './HomeScreen';
 import { MoreScreen } from './MoreScreen';
-import { SettingsScreen } from './SettingsScreen';
+import { SettingsScreen, type SettingsRouteKey } from './SettingsScreen';
 import { useTheme } from '../theme/ThemeContext';
+import { triggerLockHaptic } from '../utils/haptics';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Main'>;
 
@@ -32,7 +32,6 @@ export function MainTabsScreen({ navigation }: Props) {
   const { colors } = useTheme();
   const [activeTab, setActiveTab] = useState<TabKey>('home');
   const [isScreenFocused, setIsScreenFocused] = useState(true);
-  const [contactVisible, setContactVisible] = useState(false);
 
   const [pendingGroup, setPendingGroup] = useState<FocusGroup | null>(null);
   const [pendingExtending, setPendingExtending] = useState(false);
@@ -79,6 +78,13 @@ export function MainTabsScreen({ navigation }: Props) {
   const handleOpenPermissions = useCallback(() => {
     navigation.navigate('Permissions');
   }, [navigation]);
+
+  const handleOpenSettingsPage = useCallback(
+    (route: SettingsRouteKey) => {
+      navigation.navigate(route);
+    },
+    [navigation]
+  );
 
   const handleCreateGroup = useCallback(() => {
     if (getFocusGroups().length >= MAX_FOCUS_GROUPS) {
@@ -160,6 +166,7 @@ export function MainTabsScreen({ navigation }: Props) {
           return;
         }
 
+        triggerLockHaptic();
         setPendingGroup(null);
         setGroupsRefreshToken((token) => token + 1);
       } catch (error) {
@@ -204,8 +211,7 @@ export function MainTabsScreen({ navigation }: Props) {
         </View>
         <View style={[styles.page, { width: screenWidth }]}>
           <SettingsScreen
-            onOpenPermissions={handleOpenPermissions}
-            onOpenContactDeveloper={() => setContactVisible(true)}
+            onOpenSettingsPage={handleOpenSettingsPage}
             isFocused={isScreenFocused && activeTab === 'settings'}
           />
         </View>
@@ -223,11 +229,6 @@ export function MainTabsScreen({ navigation }: Props) {
         existingRemainingMs={pendingRemainingMs}
         onClose={() => setPendingGroup(null)}
         onConfirm={handleConfirmGroupLock}
-      />
-
-      <ContactDeveloperOverlay
-        visible={contactVisible}
-        onClose={() => setContactVisible(false)}
       />
     </View>
   );

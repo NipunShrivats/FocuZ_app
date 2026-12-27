@@ -33,6 +33,7 @@ import {
   upsertStoredLock,
 } from '../storage/lockStore';
 import { useTheme } from '../theme/ThemeContext';
+import { triggerLockHaptic } from '../utils/haptics';
 import type { RootStackParamList } from '../App';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'AppPicker'>;
@@ -435,6 +436,7 @@ export function AppPickerScreen({ navigation }: Props) {
         unlockAt: now + totalDurationFromNow,
         strictMode: effectiveStrict,
       });
+      triggerLockHaptic();
       setSelectedApp(null);
       navigation.goBack();
     } catch (error) {

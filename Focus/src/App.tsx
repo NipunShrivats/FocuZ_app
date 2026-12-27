@@ -2,7 +2,7 @@ import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { StatusBar } from 'expo-status-bar';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Animated, Easing, StyleSheet, View } from 'react-native';
+import { AppState, Animated, Easing, StyleSheet, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { AppBlockerBridge } from './bridge/AppBlockerBridge';
@@ -12,14 +12,30 @@ import { GroupEditorScreen } from './screens/GroupEditorScreen';
 import { MainTabsScreen } from './screens/MainTabsScreen';
 import { NameOnboardingScreen } from './screens/NameOnboardingScreen';
 import { PermissionsScreen } from './screens/PermissionsScreen';
-import { getUserName } from './storage/lockStore';
+import { SettingsAboutScreen } from './screens/settings/SettingsAboutScreen';
+import { SettingsAppearanceScreen } from './screens/settings/SettingsAppearanceScreen';
+import { SettingsFocusDefaultsScreen } from './screens/settings/SettingsFocusDefaultsScreen';
+import { SettingsHapticsScreen } from './screens/settings/SettingsHapticsScreen';
+import { SettingsProfileScreen } from './screens/settings/SettingsProfileScreen';
+import { SettingsSystemAccessScreen } from './screens/settings/SettingsSystemAccessScreen';
+import { getStoredLocks, getUserName } from './storage/lockStore';
 import { ThemeProvider, useTheme } from './theme/ThemeContext';
+import {
+  syncHapticConfigToNative,
+  triggerTenSecondsLeftHaptic,
+} from './utils/haptics';
 
 export type RootStackParamList = {
   Main: undefined;
   AppPicker: undefined;
   GroupEditor: { groupId?: string };
   Permissions: undefined;
+  SettingsAppearance: undefined;
+  SettingsHaptics: undefined;
+  SettingsProfile: undefined;
+  SettingsSystemAccess: undefined;
+  SettingsFocusDefaults: undefined;
+  SettingsAbout: undefined;
 };
 
 type StartupStep = 'checking' | 'permissions' | 'name' | 'main';
@@ -35,6 +51,41 @@ function AppContent() {
 
   const splashOpacity = useRef(new Animated.Value(1)).current;
   const stepOpacity = useRef(new Animated.Value(1)).current;
+  const warnedBucketsRef = useRef<Set<number>>(new Set());
+
+  useEffect(() => {
+    syncHapticConfigToNative();
+
+    const checkTenSecondWarnings = () => {
+      if (AppState.currentState !== 'active') {
+        return;
+      }
+      const now = Date.now();
+      const currentSecond = Math.floor(now / 1000);
+      const warned = warnedBucketsRef.current;
+
+      for (const bucket of warned) {
+        if (bucket < currentSecond - 5) {
+          warned.delete(bucket);
+        }
+      }
+
+      const locks = getStoredLocks();
+      for (const lock of locks) {
+        const remainingMs = lock.unlockAt - now;
+        if (remainingMs > 8000 && remainingMs <= 10000) {
+          const bucket = Math.floor(lock.unlockAt / 1000);
+          if (!warned.has(bucket)) {
+            warned.add(bucket);
+            triggerTenSecondsLeftHaptic();
+          }
+        }
+      }
+    };
+
+    const timer = setInterval(checkTenSecondWarnings, 1000);
+    return () => clearInterval(timer);
+  }, []);
 
   useEffect(() => {
     let mounted = true;
@@ -150,6 +201,36 @@ function AppContent() {
               name="Permissions"
               component={PermissionsScreen}
               options={{ title: 'Permissions' }}
+            />
+            <Stack.Screen
+              name="SettingsAppearance"
+              component={SettingsAppearanceScreen}
+              options={{ title: 'Appearance' }}
+            />
+            <Stack.Screen
+              name="SettingsHaptics"
+              component={SettingsHapticsScreen}
+              options={{ title: 'Haptics' }}
+            />
+            <Stack.Screen
+              name="SettingsProfile"
+              component={SettingsProfileScreen}
+              options={{ title: 'Profile' }}
+            />
+            <Stack.Screen
+              name="SettingsSystemAccess"
+              component={SettingsSystemAccessScreen}
+              options={{ title: 'System Access' }}
+            />
+            <Stack.Screen
+              name="SettingsFocusDefaults"
+              component={SettingsFocusDefaultsScreen}
+              options={{ title: 'Focus Defaults' }}
+            />
+            <Stack.Screen
+              name="SettingsAbout"
+              component={SettingsAboutScreen}
+              options={{ title: 'About' }}
             />
           </Stack.Navigator>
         </NavigationContainer>
