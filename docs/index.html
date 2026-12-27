@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Focus — Documentation</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect x='2' y='2' width='96' height='96' rx='22' fill='%23000000' stroke='%2352525B' stroke-width='4'/%3E%3Cg transform='translate(25.2 19) scale(0.62)'%3E%3Cpath d='M20 47V25C20 13.954 28.954 5 40 5C51.046 5 60 13.954 60 25V47' stroke='%23FFFFFF' stroke-width='10' fill='none'/%3E%3Crect x='9' y='47' width='62' height='48' rx='11' ry='11' stroke='%23FFFFFF' stroke-width='10' fill='none'/%3E%3Crect x='35' y='60' width='10' height='22' rx='5' ry='5' fill='%23FFFFFF'/%3E%3C/g%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="images/focus-launcher-icon.png" />
+  <style>
+    :root {
+      --bg: #09090b;
+      --surface: #141417;
+      --border: #27272a;
+      --ink: #fafafa;
+      --muted: #a1a1aa;
+      --accent: #ff8a00;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .wrap {
+      width: 100%;
+      max-width: 720px;
+      text-align: center;
+    }
+
+    .lockup {
+      width: 150px;
+      height: 150px;
+      object-fit: contain;
+      margin: 0 auto 8px;
+      display: block;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #e4e4e7;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 14px;
+      margin-bottom: 18px;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--accent);
+    }
+
+    h1 {
+      font-size: 32px;
+      font-weight: 700;
+      margin: 0 0 10px;
+      letter-spacing: -0.02em;
+    }
+
+    .lead {
+      font-size: 15px;
+      line-height: 1.6;
+      color: var(--muted);
+      max-width: 520px;
+      margin: 0 auto 32px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+      text-align: left;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      text-decoration: none;
+      color: inherit;
+      transition: transform 160ms ease, border-color 160ms ease, background 160ms ease;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .card:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+      background: #18181c;
+    }
+
+    .tag {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+    }
+
+    .card h2 {
+      font-size: 19px;
+      margin: 0;
+      font-weight: 700;
+    }
+
+    .card p {
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: var(--muted);
+      margin: 0 0 8px;
+    }
+
+    .cta {
+      margin-top: auto;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #ffffff;
+    }
+
+    footer {
+      margin-top: 32px;
+      font-size: 13px;
+      color: #71717a;
+    }
+
+    footer a {
+      color: #d4d4d8;
+      text-decoration: none;
+    }
+
+    footer a:hover {
+      color: var(--accent);
+    }
+  </style>
+</head>
+
+<body>
+  <main class="wrap">
+    <img class="lockup" src="images/focus-lockup-dark-transparent.png" alt="Focus by Nipun" />
+    <div class="pill"><span class="dot"></span>Android App Documentation · V1.2</div>
+    <h1>Focus Documentation</h1>
+    <p class="lead">
+      Browse the visual V1.2 release notes or dive into the engineering architecture and native
+      Android guide directly in your browser.
+    </p>
+
+    <div class="grid">
+      <a class="card" href="app_release_notes_V1.2.html">
+        <span class="tag">For Users</span>
+        <h2>App Release Notes V1.2</h2>
+        <p>
+          Full walkthrough, feature highlights, Focus Groups, themes, permissions, and 16 real app
+          screenshots.
+        </p>
+        <span class="cta">Open Release Notes &rarr;</span>
+      </a>
+
+      <a class="card" href="developer_guide.html">
+        <span class="tag">For Developers</span>
+        <h2>Developer Guide</h2>
+        <p>
+          Tech requirements, architecture diagram, native Kotlin bridge API, Android internals, and
+          build commands.
+        </p>
+        <span class="cta">Open Developer Guide &rarr;</span>
+      </a>
+    </div>
+
+    <footer>
+      Package <code>com.nipun.focus</code> ·
+      <a href="https://github.com/NipunShrivats/FocuZ_app" target="_blank" rel="noopener noreferrer">
+        Download Latest APK on GitHub &rarr;
+      </a>
+    </footer>
+  </main>
+</body>
+
+</html>
